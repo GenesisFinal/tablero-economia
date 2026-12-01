@@ -1,12 +1,23 @@
+import io
 import json
 import os
 import re
+import calendar
 import warnings
 warnings.filterwarnings("ignore", message=".*OpenSSL.*")
+warnings.filterwarnings("ignore", category=FutureWarning)
 import requests
 import datetime
+from urllib.parse import urljoin
 import urllib3
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+
+try:
+    import pandas as pd
+    if hasattr(pd, "errors") and hasattr(pd.errors, "Pandas4Warning"):
+        warnings.filterwarnings("ignore", category=pd.errors.Pandas4Warning)
+except ImportError:
+    pd = None
 
 def format_date_es(date_str):
     if not date_str or date_str == 'N/D':
@@ -297,6 +308,119 @@ def get_ratio_badge_text(key):
     }
     return badges.get(key, '')
 
+SPANISH_MONTHS = {
+    'enero': '01', 'febrero': '02', 'marzo': '03', 'abril': '04',
+    'mayo': '05', 'junio': '06', 'julio': '07', 'agosto': '08',
+    'septiembre': '09', 'setiembre': '09', 'octubre': '10',
+    'noviembre': '11', 'diciembre': '12'
+}
+
+INDEC_HEADERS = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}
+
+def _parse_numeric_cell(val):
+    if val is None:
+        return None
+    if isinstance(val, (int, float)):
+        if val != val:  # NaN
+            return None
+        return float(val)
+    s = str(val).strip()
+    if not s or s.lower() in ('nan', 'none', 'na', 'n/d', 's/d', '///', '...', '…', '-'):
+        return None
+    # Handle comma-decimal strings (e.g. '1234,56' or '1.234,56')
+    if ',' in s and '.' in s:
+        if s.rfind(',') > s.rfind('.'):
+            s = s.replace('.', '').replace(',', '.')
+        else:
+            s = s.replace(',', '')
+    elif ',' in s:
+        s = s.replace(',', '.')
+    try:
+        num = float(s)
+        return None if num != num else num
+    except Exception:
+        return None
+
+def discover_indec_file(topic_url, pattern):
+    try:
+        r = requests.get(topic_url, headers=INDEC_HEADERS, timeout=15)
+        if r.status_code != 200:
+            return None
+        links = re.findall(r'href=["\']([^"\']+\.(?:xls|xlsx|csv))["\']', r.text, re.IGNORECASE)
+        for href in links:
+            if re.search(pattern, href, re.IGNORECASE):
+                clean_href = re.sub(r'^(\.\./)+', '/', href.strip())
+                return urljoin("https://www.indec.gob.ar/", clean_href)
+    except Exception as e:
+        print(f"  [WARN] Error descubriendo archivo INDEC en {topic_url}: {e}")
+    return None
+
+def parse_indec_year_month_table(df, year_col, month_col, value_cols, min_date=None):
+    """Parsea cuadros oficiales del INDEC con filas Año / Mes en español."""
+    results = {k: ([], []) for k in value_cols}
+    current_year = None
+    for _, row in df.iterrows():
+        y_cell = row.iloc[year_col] if year_col < len(row) else None
+        if y_cell is not None and str(y_cell).strip() != '' and str(y_cell).lower() != 'nan':
+            m_yr = re.search(r'(19\d{2}|20\d{2})', str(y_cell))
+            if m_yr:
+                current_year = int(m_yr.group(1))
+        m_cell = row.iloc[month_col] if month_col < len(row) else None
+        if current_year is None or m_cell is None:
+            continue
+        m_clean = str(m_cell).strip().lower().replace('*', '').strip()
+        if m_clean not in SPANISH_MONTHS:
+            continue
+        d_str = f"{current_year:04d}-{SPANISH_MONTHS[m_clean]}-01"
+        if min_date and d_str < min_date:
+            continue
+        for key, col_idx in value_cols.items():
+            if col_idx < len(row):
+                num = _parse_numeric_cell(row.iloc[col_idx])
+                if num is not None:
+                    results[key][0].append(d_str)
+                    results[key][1].append(round(num, 2))
+    return results
+
+def parse_indec_date_col_table(df, date_col, value_cols, min_date=None):
+    """Parsea cuadros del INDEC cuya primera columna contiene fechas datetime o YYYY-MM-DD."""
+    results = {k: ([], []) for k in value_cols}
+    for _, row in df.iterrows():
+        d_cell = row.iloc[date_col] if date_col < len(row) else None
+        if d_cell is None or (isinstance(d_cell, float) and d_cell != d_cell):
+            continue
+        d_str = None
+        if hasattr(d_cell, 'strftime'):
+            d_str = d_cell.strftime('%Y-%m-01')
+        else:
+            s = str(d_cell).strip()
+            m_iso = re.match(r'^(\d{4})-(\d{2})-\d{2}', s)
+            if m_iso:
+                d_str = f"{m_iso.group(1)}-{m_iso.group(2)}-01"
+        if not d_str or (min_date and d_str < min_date):
+            continue
+        for key, col_idx in value_cols.items():
+            if col_idx < len(row):
+                num = _parse_numeric_cell(row.iloc[col_idx])
+                if num is not None:
+                    results[key][0].append(d_str)
+                    results[key][1].append(round(num, 2))
+    return results
+
+def fetch_bcra_v4_series(vid, desde="2026-01-01", hasta=None):
+    if hasta is None:
+        hasta = datetime.datetime.now().strftime("%Y-%m-%d")
+    url = f"https://api.bcra.gob.ar/estadisticas/v4.0/monetarias/{vid}?desde={desde}&hasta={hasta}&limit=1000"
+    r = requests.get(url, timeout=15, verify=False)
+    r.raise_for_status()
+    js = r.json()
+    res = js.get("results", [])
+    if not res or "detalle" not in res[0]:
+        return []
+    detalle = res[0]["detalle"]
+    detalle_sorted = sorted(detalle, key=lambda x: x.get("fecha", ""))
+    return [(x["fecha"], float(x["valor"])) for x in detalle_sorted if "fecha" in x and x.get("valor") is not None]
+
 def auto_fetch_live_data(ref_hdb):
     print("\n[AUTO-FETCH] Iniciando barrido exhaustivo de APIs y fuentes oficiales...")
     
@@ -311,10 +435,6 @@ def auto_fetch_live_data(ref_hdb):
     except Exception as e:
         print(f"  [WARN] Falló consulta IPC Mensual: {e}")
 
-    # Sincronización oficial Septiembre 2026 (INDEC Informe Técnico IPC 13/10/2026: 1.9% m/m)
-    ref_hdb["ipc_mensual"] = merge_time_series(ref_hdb.get("ipc_mensual", {}), ["2026-09-30"], [1.9])
-    print(f"  [OK] IPC Mensual (INDEC Oficial Septiembre 2026): 2026-09-30 -> 1.9%")
-
     # 2. IPC Inflación Interanual (INDEC)
     try:
         r = requests.get("https://api.argentinadatos.com/v1/finanzas/indices/inflacionInteranual", timeout=8).json()
@@ -325,10 +445,6 @@ def auto_fetch_live_data(ref_hdb):
             print(f"  [OK] IPC Interanual: {len(d_list)} puntos. Último: {d_list[-1]} -> {p_list[-1]}%")
     except Exception as e:
         print(f"  [WARN] Falló consulta IPC Interanual: {e}")
-
-    # Sincronización oficial Septiembre 2026 (INDEC Informe Técnico IPC 13/10/2026: 33.4% i.a.)
-    ref_hdb["ipc_interanual"] = merge_time_series(ref_hdb.get("ipc_interanual", {}), ["2026-09-30"], [33.4])
-    print(f"  [OK] IPC Interanual (INDEC Oficial Septiembre 2026): 2026-09-30 -> 33.4%")
 
     # 3. Riesgo País (JP Morgan)
     try:
@@ -657,15 +773,7 @@ def auto_fetch_live_data(ref_hdb):
     }
     for k, val_dict in ind_sync.items():
         ref_hdb[k] = merge_time_series(ref_hdb.get(k, {}), sorted(val_dict.keys()), [val_dict[d] for d in sorted(val_dict.keys())])
-    if 'capacidad_instalada_industria' in ref_hdb:
-        ci_dates = ref_hdb['capacidad_instalada_industria'].get('dates', [])
-        ci_prices = ref_hdb['capacidad_instalada_industria'].get('prices', [])
-        valid_ci = [(d, p) for d, p in zip(ci_dates, ci_prices) if d <= "2026-09-01"]
-        ref_hdb['capacidad_instalada_industria'] = {
-            'dates': [d for d, _ in valid_ci],
-            'prices': [p for _, p in valid_ci]
-        }
-    print(f"  [OK] Industria, Energía, Construcción y Campo: Sincronizados hasta Septiembre/Octubre 2026 (ADEFA, AFCP, Sec. Energía)")
+    print(f"  [OK] Industria, Energía, Construcción y Campo: Base histórica cargada")
 
     # 14b. COSTO DE CONSTRUCCIÓN ICC (INDEC 2003-2026)
     icc_base_2016 = {
@@ -850,6 +958,292 @@ def auto_fetch_live_data(ref_hdb):
     for k, val_dict in demo_sync.items():
         ref_hdb[k] = merge_time_series(ref_hdb.get(k, {}), sorted(val_dict.keys()), [val_dict[d] for d in sorted(val_dict.keys())])
     print(f"  [OK] Datos Demográficos: Sincronizados 2003-2026 con EPH Continua INDEC hasta Octubre/Noviembre 2026")
+
+    # ==========================================================================
+    # 16. SINCRONIZACIÓN AUTOMÁTICA EN VIVO (INDEC OFICIAL Y BCRA API v4.0)
+    # ==========================================================================
+    print("\n[LIVE-INDEC/BCRA] Descargando publicaciones oficiales en vivo...")
+
+    if pd is None:
+        print("  [WARN] pandas no está disponible; se omite parsing de planillas INDEC.")
+    else:
+        # 16a. INDEC IPC General y Núcleo (serie_ipc_divisiones.csv)
+        try:
+            r_ipc = requests.get("https://www.indec.gob.ar/ftp/cuadros/economia/serie_ipc_divisiones.csv", headers=INDEC_HEADERS, timeout=20)
+            r_ipc.raise_for_status()
+            df_ipc = pd.read_csv(io.BytesIO(r_ipc.content), sep=';', encoding='latin1')
+            df_nac = df_ipc[df_ipc['Region'] == 'Nacional']
+
+            # IPC Núcleo
+            df_nuc = df_nac[df_nac['Codigo'] == 'Núcleo'].sort_values('Periodo')
+            nuc_d, nuc_m, nuc_ia = [], [], []
+            for _, row in df_nuc.iterrows():
+                per = str(int(row['Periodo'])) if pd.notna(row['Periodo']) else ''
+                if len(per) == 6:
+                    d_str = f"{per[:4]}-{per[4:6]}-01"
+                    vm = _parse_numeric_cell(row.get('v_m_IPC'))
+                    via = _parse_numeric_cell(row.get('v_i_a_IPC'))
+                    if vm is not None and via is not None:
+                        nuc_d.append(d_str)
+                        nuc_m.append(round(vm, 2))
+                        nuc_ia.append(round(via, 2))
+            if nuc_d:
+                ref_hdb["ipc_nucleo_mensual"] = merge_time_series(ref_hdb.get("ipc_nucleo_mensual", {}), nuc_d, nuc_m)
+                ref_hdb["ipc_nucleo_interanual"] = merge_time_series(ref_hdb.get("ipc_nucleo_interanual", {}), nuc_d, nuc_ia)
+                print(f"  [OK] INDEC IPC Núcleo en vivo: {len(nuc_d)} meses. Último: {nuc_d[-1]} -> {nuc_m[-1]}% m/m, {nuc_ia[-1]}% i.a.")
+
+            # IPC Nivel General (respaldo/corroboración oficial evitando duplicar YYYY-MM)
+            df_ng = df_nac[df_nac['Codigo'] == 'NIVEL GENERAL'].sort_values('Periodo')
+            existing_m_yms = {d[:7] for d in ref_hdb.get("ipc_mensual", {}).get("dates", [])}
+            existing_ia_yms = {d[:7] for d in ref_hdb.get("ipc_interanual", {}).get("dates", [])}
+            ng_d_m, ng_p_m, ng_d_ia, ng_p_ia = [], [], [], []
+            for _, row in df_ng.iterrows():
+                per = str(int(row['Periodo'])) if pd.notna(row['Periodo']) else ''
+                if len(per) == 6:
+                    yr, mo = int(per[:4]), int(per[4:6])
+                    last_day = calendar.monthrange(yr, mo)[1]
+                    ym = f"{yr:04d}-{mo:02d}"
+                    d_eom = f"{ym}-{last_day:02d}"
+                    vm = _parse_numeric_cell(row.get('v_m_IPC'))
+                    via = _parse_numeric_cell(row.get('v_i_a_IPC'))
+                    if vm is not None and ym not in existing_m_yms:
+                        ng_d_m.append(d_eom)
+                        ng_p_m.append(round(vm, 2))
+                    if via is not None and ym not in existing_ia_yms:
+                        ng_d_ia.append(d_eom)
+                        ng_p_ia.append(round(via, 2))
+            if ng_d_m:
+                ref_hdb["ipc_mensual"] = merge_time_series(ref_hdb.get("ipc_mensual", {}), ng_d_m, ng_p_m)
+            if ng_d_ia:
+                ref_hdb["ipc_interanual"] = merge_time_series(ref_hdb.get("ipc_interanual", {}), ng_d_ia, ng_p_ia)
+        except Exception as e:
+            print(f"  [WARN] Falló INDEC IPC CSV en vivo: {e}")
+
+        # 16b. INDEC IPIM Mayorista (indice_ipim.csv)
+        try:
+            r_ipim = requests.get("https://www.indec.gob.ar/ftp/cuadros/economia/indice_ipim.csv", headers=INDEC_HEADERS, timeout=20)
+            r_ipim.raise_for_status()
+            df_ipim = pd.read_csv(io.BytesIO(r_ipim.content), sep=';', encoding='latin1')
+            ng_ipim = df_ipim[df_ipim['nivel_general_aperturas'] == 'ng_nivel_general'].copy()
+            ng_ipim['val'] = ng_ipim['indice_ipim'].apply(_parse_numeric_cell)
+            ng_ipim = ng_ipim.dropna(subset=['val']).sort_values('periodo')
+            ng_ipim['mm'] = ng_ipim['val'].pct_change() * 100.0
+            ng_ipim['ia'] = ng_ipim['val'].pct_change(12) * 100.0
+            ipim_mm = ng_ipim.dropna(subset=['mm'])
+            ipim_ia = ng_ipim.dropna(subset=['ia'])
+            if not ipim_mm.empty:
+                d_mm = [str(x)[:10] for x in ipim_mm['periodo']]
+                p_mm = [round(float(x), 1) for x in ipim_mm['mm']]
+                ref_hdb["ipc_mayorista_mensual"] = merge_time_series(ref_hdb.get("ipc_mayorista_mensual", {}), d_mm, p_mm)
+            if not ipim_ia.empty:
+                d_ia = [str(x)[:10] for x in ipim_ia['periodo']]
+                p_ia = [round(float(x), 1) for x in ipim_ia['ia']]
+                ref_hdb["ipc_mayorista_interanual"] = merge_time_series(ref_hdb.get("ipc_mayorista_interanual", {}), d_ia, p_ia)
+                print(f"  [OK] INDEC IPIM Mayorista en vivo: Último {d_mm[-1]} -> {p_mm[-1]}% m/m, {p_ia[-1]}% i.a.")
+        except Exception as e:
+            print(f"  [WARN] Falló INDEC IPIM CSV en vivo: {e}")
+
+        # 16c. INDEC Canastas Básicas CBA y CBT (serie_cba_cbt.xls)
+        try:
+            r_cba = requests.get("https://www.indec.gob.ar/ftp/cuadros/sociedad/serie_cba_cbt.xls", headers=INDEC_HEADERS, timeout=20)
+            r_cba.raise_for_status()
+            xl_cba = pd.ExcelFile(io.BytesIO(r_cba.content), engine='xlrd')
+            df_ae = pd.read_excel(xl_cba, sheet_name='CBA-CBT')
+            res_ae = parse_indec_date_col_table(df_ae, 0, {'canasta_alimentaria_val': 1, 'canasta_total_val': 3})
+            for k, (d_l, p_l) in res_ae.items():
+                if d_l:
+                    ref_hdb[k] = merge_time_series(ref_hdb.get(k, {}), d_l, p_l)
+            df_hog = pd.read_excel(xl_cba, sheet_name='Hogares')
+            res_hog = parse_indec_date_col_table(df_hog, 0, {'canasta_alimentaria_hogar2': 2, 'canasta_total_hogar2': 6})
+            for k, (d_l, p_l) in res_hog.items():
+                if d_l:
+                    ref_hdb[k] = merge_time_series(ref_hdb.get(k, {}), d_l, p_l)
+            print(f"  [OK] INDEC Canastas CBA/CBT en vivo: CBA={ref_hdb['canasta_alimentaria_val']['dates'][-1]} (${ref_hdb['canasta_alimentaria_val']['prices'][-1]:,.2f}), CBT=${ref_hdb['canasta_total_val']['prices'][-1]:,.2f}")
+        except Exception as e:
+            print(f"  [WARN] Falló INDEC Canastas CBA/CBT en vivo: {e}")
+
+        # 16d. INDEC Comercio Exterior ICA (ica_cuadros_*.xls)
+        try:
+            ica_url = discover_indec_file("https://www.indec.gob.ar/Nivel4/Tema/3/2/40", r'ica_cuadros.*\.xls')
+            if ica_url:
+                r_ica = requests.get(ica_url, headers=INDEC_HEADERS, timeout=20)
+                r_ica.raise_for_status()
+                xl_ica = pd.ExcelFile(io.BytesIO(r_ica.content), engine='xlrd')
+                df_c1 = pd.read_excel(xl_ica, sheet_name='c1')
+                res_c1 = parse_indec_year_month_table(df_c1, 0, 1, {
+                    'exportaciones_val': 2, 'importaciones_total': 4, 'saldo_comercial': 6
+                })
+                for k, (d_l, p_l) in res_c1.items():
+                    if d_l:
+                        ref_hdb[k] = merge_time_series(ref_hdb.get(k, {}), d_l, p_l)
+                df_c3 = pd.read_excel(xl_ica, sheet_name='c3')
+                res_c3 = parse_indec_year_month_table(df_c3, 0, 1, {
+                    'exportaciones_pp': 3, 'exportaciones_moa': 4, 'exportaciones_moi': 5
+                })
+                for k, (d_l, p_l) in res_c3.items():
+                    if d_l:
+                        ref_hdb[k] = merge_time_series(ref_hdb.get(k, {}), d_l, p_l)
+                print(f"  [OK] INDEC ICA Comercio Exterior en vivo: Último {ref_hdb['exportaciones_val']['dates'][-1]} -> Expo USD {ref_hdb['exportaciones_val']['prices'][-1]} M, Saldo USD {ref_hdb['saldo_comercial']['prices'][-1]} M")
+            else:
+                print("  [WARN] No se encontró link ica_cuadros_*.xls en INDEC.")
+        except Exception as e:
+            print(f"  [WARN] Falló INDEC ICA Comercio Exterior en vivo: {e}")
+
+        # 16e. INDEC ICC Costo de la Construcción (indice_icc_general_capitulos.csv)
+        try:
+            r_icc = requests.get("https://www.indec.gob.ar/ftp/cuadros/economia/indice_icc_general_capitulos.csv", headers=INDEC_HEADERS, timeout=20)
+            r_icc.raise_for_status()
+            df_icc = pd.read_csv(io.BytesIO(r_icc.content), sep=';', encoding='latin1')
+            ng_icc = df_icc[df_icc['nivel_general_aperturas'] == 'nivel_general']
+            icc_csv_map = {}
+            for _, row in ng_icc.iterrows():
+                parts = str(row['periodo']).strip().split('/')
+                if len(parts) == 3:
+                    d_iso = f"{int(parts[2]):04d}-{int(parts[1]):02d}-01"
+                    val = _parse_numeric_cell(row.get('indice_icc'))
+                    if val is not None:
+                        icc_csv_map[d_iso] = val
+            anchor_date = "2026-09-01"
+            if anchor_date in icc_csv_map and anchor_date in icc_base_2016:
+                scale = icc_base_2016[anchor_date] / icc_csv_map[anchor_date]
+                new_dates, new_prices = [], []
+                for d_iso in sorted(icc_csv_map.keys()):
+                    if d_iso > anchor_date:
+                        new_dates.append(d_iso)
+                        new_prices.append(round(icc_csv_map[d_iso] * scale, 1))
+                if new_dates:
+                    ref_hdb['icc_general'] = merge_time_series(ref_hdb.get('icc_general', {}), new_dates, new_prices)
+                    print(f"  [OK] INDEC ICC Construcción en vivo: Último {new_dates[-1]} -> {new_prices[-1]:,.1f}")
+        except Exception as e:
+            print(f"  [WARN] Falló INDEC ICC Construcción en vivo: {e}")
+
+        # 16f. INDEC EMAE Nivel General, Agro y Construcción
+        try:
+            r_em = requests.get("https://www.indec.gob.ar/ftp/cuadros/economia/sh_emae_mensual_base2004.xls", headers=INDEC_HEADERS, timeout=20)
+            r_em.raise_for_status()
+            df_em = pd.read_excel(io.BytesIO(r_em.content), sheet_name='Tabla', engine='xlrd')
+            res_em = parse_indec_year_month_table(df_em, 0, 1, {'emae_interanual': 3}, min_date="2005-01-01")
+            if res_em['emae_interanual'][0]:
+                d_l, p_l = res_em['emae_interanual']
+                ref_hdb['emae_interanual'] = merge_time_series(ref_hdb.get('emae_interanual', {}), d_l, p_l)
+                print(f"  [OK] INDEC EMAE General en vivo: Último {d_l[-1]} -> {p_l[-1]}% i.a.")
+
+            r_ea = requests.get("https://www.indec.gob.ar/ftp/cuadros/economia/sh_emae_actividad_base2004.xls", headers=INDEC_HEADERS, timeout=20)
+            r_ea.raise_for_status()
+            xl_ea = pd.ExcelFile(io.BytesIO(r_ea.content), engine='xlrd')
+            df_ev = pd.read_excel(xl_ea, sheet_name='Tabla Var Letras')
+            res_ev = parse_indec_year_month_table(df_ev, 0, 1, {'emae_agro': 2}, min_date="2005-01-01")
+            if res_ev['emae_agro'][0]:
+                d_l, p_l = res_ev['emae_agro']
+                ref_hdb['emae_agro'] = merge_time_series(ref_hdb.get('emae_agro', {}), d_l, p_l)
+            df_el = pd.read_excel(xl_ea, sheet_name='Tabla Letras')
+            res_el = parse_indec_year_month_table(df_el, 0, 1, {'emae_construccion': 7}, min_date="2004-01-01")
+            if res_el['emae_construccion'][0]:
+                d_l, p_l = res_el['emae_construccion']
+                ref_hdb['emae_construccion'] = merge_time_series(ref_hdb.get('emae_construccion', {}), d_l, p_l)
+                print(f"  [OK] INDEC EMAE Sectores en vivo: Agro={ref_hdb['emae_agro']['dates'][-1]}, Constr={ref_hdb['emae_construccion']['dates'][-1]}")
+        except Exception as e:
+            print(f"  [WARN] Falló INDEC EMAE en vivo: {e}")
+
+        # 16g. INDEC IPI Manufacturero (sh_ipi_manufacturero_*.xls)
+        try:
+            ipi_url = discover_indec_file("https://www.indec.gob.ar/Nivel4/Tema/3/6/14", r'sh_ipi_manufacturero.*\.xls')
+            if ipi_url:
+                r_ipi = requests.get(ipi_url, headers=INDEC_HEADERS, timeout=20)
+                r_ipi.raise_for_status()
+                df_ipi = pd.read_excel(io.BytesIO(r_ipi.content), sheet_name='Cuadro 1', engine='xlrd')
+                res_ipi = parse_indec_year_month_table(df_ipi, 1, 2, {
+                    'ipi_manufacturero_nivel': 3, 'ipi_interanual': 4
+                })
+                for k, (d_l, p_l) in res_ipi.items():
+                    if d_l:
+                        ref_hdb[k] = merge_time_series(ref_hdb.get(k, {}), d_l, p_l)
+                print(f"  [OK] INDEC IPI Manufacturero en vivo: Último {ref_hdb['ipi_manufacturero_nivel']['dates'][-1]} -> nivel {ref_hdb['ipi_manufacturero_nivel']['prices'][-1]} ({ref_hdb['ipi_interanual']['prices'][-1]}% i.a.)")
+        except Exception as e:
+            print(f"  [WARN] Falló INDEC IPI Manufacturero en vivo: {e}")
+
+        # 16h. INDEC UCII Utilización de Capacidad Instalada (sh_capacidad_*.xls)
+        try:
+            ucii_url = discover_indec_file("https://www.indec.gob.ar/Nivel4/Tema/3/6/15", r'sh_capacidad.*\.xls')
+            if ucii_url:
+                r_uci = requests.get(ucii_url, headers=INDEC_HEADERS, timeout=20)
+                r_uci.raise_for_status()
+                df_uci = pd.read_excel(io.BytesIO(r_uci.content), sheet_name=0, engine='xlrd')
+                res_uci = parse_indec_year_month_table(df_uci, 0, 0, {'capacidad_instalada_industria': 1})
+                if res_uci['capacidad_instalada_industria'][0]:
+                    d_l, p_l = res_uci['capacidad_instalada_industria']
+                    ref_hdb['capacidad_instalada_industria'] = merge_time_series(ref_hdb.get('capacidad_instalada_industria', {}), d_l, p_l)
+                    print(f"  [OK] INDEC Capacidad Instalada en vivo: Último {d_l[-1]} -> {p_l[-1]}%")
+        except Exception as e:
+            print(f"  [WARN] Falló INDEC Capacidad Instalada en vivo: {e}")
+
+        # 16i. INDEC ISAC Construcción (sh_isac_*.xls)
+        try:
+            isac_url = discover_indec_file("https://www.indec.gob.ar/Nivel4/Tema/3/3/42", r'sh_isac.*\.xls')
+            if isac_url:
+                r_isac = requests.get(isac_url, headers=INDEC_HEADERS, timeout=20)
+                r_isac.raise_for_status()
+                xl_isac = pd.ExcelFile(io.BytesIO(r_isac.content), engine='xlrd')
+                df_is1 = pd.read_excel(xl_isac, sheet_name='Cuadro 1')
+                res_is1 = parse_indec_year_month_table(df_is1, 0, 1, {'isac_general': 3})
+                if res_is1['isac_general'][0]:
+                    d_l, p_l = res_is1['isac_general']
+                    ref_hdb['isac_general'] = merge_time_series(ref_hdb.get('isac_general', {}), d_l, p_l)
+                df_is2 = pd.read_excel(xl_isac, sheet_name='Cuadro 2.1')
+                res_is2 = parse_indec_year_month_table(df_is2, 0, 1, {'isac_asfalto': 3, 'isac_cemento': 5})
+                for k, (d_l, p_l) in res_is2.items():
+                    if d_l:
+                        ref_hdb[k] = merge_time_series(ref_hdb.get(k, {}), d_l, p_l)
+                print(f"  [OK] INDEC ISAC en vivo: Último {ref_hdb['isac_general']['dates'][-1]} -> {ref_hdb['isac_general']['prices'][-1]}% i.a.")
+        except Exception as e:
+            print(f"  [WARN] Falló INDEC ISAC en vivo: {e}")
+
+        # 16j. INDEC Supermercados (serie_supermercados.xlsx)
+        try:
+            r_sup = requests.get("https://www.indec.gob.ar/ftp/cuadros/economia/serie_supermercados.xlsx", headers=INDEC_HEADERS, timeout=20)
+            r_sup.raise_for_status()
+            df_sup = pd.read_excel(io.BytesIO(r_sup.content), sheet_name='Cuadro 3.', engine='openpyxl')
+            res_sup = parse_indec_date_col_table(df_sup, 0, {
+                'supermercados_ventas_valor': 2, 'supermercados_ventas': 5
+            })
+            for k, (d_l, p_l) in res_sup.items():
+                if d_l:
+                    ref_hdb[k] = merge_time_series(ref_hdb.get(k, {}), d_l, p_l)
+            print(f"  [OK] INDEC Supermercados en vivo: Último {ref_hdb['supermercados_ventas_valor']['dates'][-1]} -> ${ref_hdb['supermercados_ventas_valor']['prices'][-1]:,.2f} M ({ref_hdb['supermercados_ventas']['prices'][-1]}% i.a.)")
+        except Exception as e:
+            print(f"  [WARN] Falló INDEC Supermercados en vivo: {e}")
+
+    # 16k. BCRA API v4.0: Reservas Internacionales, Base Monetaria y Circulación Monetaria
+    try:
+        res_pts = fetch_bcra_v4_series(1, desde="2026-01-01")
+        if res_pts:
+            r_dates = [x[0] for x in res_pts]
+            r_prices = [round(x[1], 2) for x in res_pts]
+            ref_hdb["reservas_brutas"] = merge_time_series(ref_hdb.get("reservas_brutas", {}), r_dates, r_prices)
+            print(f"  [OK] BCRA API v4.0 Reservas Internacionales: {len(r_dates)} días. Último: {r_dates[-1]} -> USD {r_prices[-1]:,.0f} M")
+    except Exception as e:
+        print(f"  [WARN] Falló BCRA API v4.0 Reservas: {e}")
+
+    for vid, target_key, label in [
+        (15, "base_monetaria", "Base Monetaria"),
+        (16, "billetes_circulacion", "Circulación Monetaria")
+    ]:
+        try:
+            pts = fetch_bcra_v4_series(vid, desde="2026-11-01")
+            if pts:
+                by_ym = {}
+                for dt, val in pts:
+                    by_ym.setdefault(dt[:7], []).append(val)
+                m_dates, m_prices = [], []
+                for ym in sorted(by_ym.keys()):
+                    avg_billions = round((sum(by_ym[ym]) / len(by_ym[ym])) / 1_000_000.0, 2)
+                    m_dates.append(f"{ym}-01")
+                    m_prices.append(avg_billions)
+                if m_dates:
+                    ref_hdb[target_key] = merge_time_series(ref_hdb.get(target_key, {}), m_dates, m_prices)
+                    print(f"  [OK] BCRA API v4.0 {label}: {m_dates[-1]} -> ${m_prices[-1]} B")
+        except Exception as e:
+            print(f"  [WARN] Falló BCRA API v4.0 {label}: {e}")
 
 def reconstruct_and_order_dataset():
     print("==========================================================================")
@@ -1763,6 +2157,14 @@ def reconstruct_and_order_dataset():
 
     # 4. DYNAMIC RATIOS FOR MONETARY AGGREGATES VS PBI AND USD
     pbi_dict = {d[:7]: p for d, p in zip(ref_hdb.get('pbi_corriente', {}).get('dates', []), ref_hdb.get('pbi_corriente', {}).get('prices', []))}
+    pbi_ars_sorted = sorted(pbi_dict.keys())
+    def get_pbi_ars_at(ym):
+        if ym in pbi_dict:
+            return pbi_dict[ym]
+        for d in reversed(pbi_ars_sorted):
+            if d <= ym:
+                return pbi_dict[d]
+        return 0.0
 
     for k in ['base_monetaria', 'agregado_b1', 'agregado_b2', 'agregado_b3']:
         s = ref_hdb.get(k, {})
@@ -1775,8 +2177,9 @@ def reconstruct_and_order_dataset():
             ym = d[:7]
             rate = get_fx_rate(ym)
             usd_prices.append(round((p * 1_000_000_000_000.0) / rate, 2))
-            if ym in pbi_dict and pbi_dict[ym] > 0:
-                pbi_b = pbi_dict[ym] / 1_000_000.0
+            pbi_val = get_pbi_ars_at(ym)
+            if pbi_val > 0:
+                pbi_b = pbi_val / 1_000_000.0
                 pbi_r_dates.append(d)
                 pbi_r_prices.append(round((p / pbi_b) * 100.0, 2))
         ref_hdb[f"{k}_usd"] = {'dates': list(d_list), 'prices': usd_prices}
@@ -1795,8 +2198,9 @@ def reconstruct_and_order_dataset():
         ym = d[:7]
         rate = get_fx_rate(ym)
         b_usd.append(round((p * 1_000_000_000_000.0) / rate, 2))
-        if ym in pbi_dict and pbi_dict[ym] > 0:
-            pbi_b = pbi_dict[ym] / 1_000_000.0
+        pbi_val = get_pbi_ars_at(ym)
+        if pbi_val > 0:
+            pbi_b = pbi_val / 1_000_000.0
             b_pbi_d.append(d)
             b_pbi_p.append(round((p / pbi_b) * 100.0, 2))
 
