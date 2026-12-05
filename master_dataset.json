@@ -2,7 +2,7 @@
   "metadata": {
     "title": "Tablero de Indicadores Económicos",
     "version": "3.5.0",
-    "last_updated": "2026-12-04 17:44:09",
+    "last_updated": "2026-12-05 02:46:46",
     "total_categories": 12,
     "total_indicators": 155
   },
@@ -1398,22 +1398,21 @@
           "desc": "Total de dinero físico en circulación (billetes y monedas en poder del público y bancos) más los depósitos de los bancos en el Banco Central, medido en billones de pesos.",
           "source": "BCRA",
           "freq": "Mensual",
-          "value": 47.99,
-          "display_value": "$ 47,99",
-          "display_change": "+0.71% m/m",
-          "var_ia": "+17.26% i.a.",
+          "value": 48.83,
+          "display_value": "$ 48,83",
+          "display_change": "+1.75% m/m",
+          "var_ia": "+13.67% i.a.",
           "unit_type": "currency_ars_billions",
           "unit_prefix": "$ ",
           "unit_suffix": "",
           "unit_badge": "Billones de Pesos ($)",
           "decimals": 2,
-          "latest_date_raw": "2026-11-01",
-          "latest_date": "Nov 2026",
+          "latest_date_raw": "2026-12-01",
+          "latest_date": "Dic 2026",
           "range_min": 0.336845869,
-          "range_max": 47.99,
-          "total_points": 157,
+          "range_max": 48.83,
+          "total_points": 158,
           "sparkline": [
-            29.728575,
             30.246597,
             30.282166,
             30.53418,
@@ -1436,7 +1435,8 @@
             46.8,
             47.4,
             47.65,
-            47.99
+            47.99,
+            48.83
           ],
           "ratio_badge": ""
         },
@@ -1447,22 +1447,21 @@
           "desc": "Mide la relación entre la Base Monetaria (circulante + encajes) y el PBI corriente. Refleja la monetización básica de la economía.",
           "source": "BCRA / INDEC",
           "freq": "Trimestral",
-          "value": 4.29,
-          "display_value": "4,29%",
-          "display_change": "+0.70% t/t",
-          "var_ia": "-0.69% i.a.",
+          "value": 4.37,
+          "display_value": "4,37%",
+          "display_change": "+1.86% t/t",
+          "var_ia": "-3.53% i.a.",
           "unit_type": "percent",
           "unit_prefix": "",
           "unit_suffix": "%",
           "unit_badge": "Porcentaje (%)",
           "decimals": 2,
-          "latest_date_raw": "2026-11-01",
-          "latest_date": "Nov 2026",
+          "latest_date_raw": "2026-12-01",
+          "latest_date": "Dic 2026",
           "range_min": 2.44,
           "range_max": 10.25,
-          "total_points": 157,
+          "total_points": 158,
           "sparkline": [
-            4.2,
             4.15,
             4.15,
             4.18,
@@ -1485,7 +1484,8 @@
             4.31,
             4.32,
             4.26,
-            4.29
+            4.29,
+            4.37
           ],
           "ratio_badge": "Base Mon. / PBI"
         },
@@ -1496,22 +1496,21 @@
           "desc": "Valor dolarizado por el Dólar MEP implícito de la fecha para aislar el efecto inflacionario.",
           "source": "INDEC / BCRA / Dólar MEP",
           "freq": "Mensual",
-          "value": 28876587038.93,
-          "display_value": "USD 28.877",
-          "display_change": "-4.55% m/m",
-          "var_ia": "+4.63% i.a.",
+          "value": 29374962401.49,
+          "display_value": "USD 29.375",
+          "display_change": "+1.73% m/m",
+          "var_ia": "+2.68% i.a.",
           "unit_type": "currency_usd_millions",
           "unit_prefix": "USD ",
           "unit_suffix": "",
           "unit_badge": "Millones de USD",
           "decimals": 0,
-          "latest_date_raw": "2026-11-01",
-          "latest_date": "Nov 2026",
+          "latest_date_raw": "2026-12-01",
+          "latest_date": "Dic 2026",
           "range_min": 8506564409.97,
           "range_max": 53678981233.24,
-          "total_points": 157,
+          "total_points": 158,
           "sparkline": [
-            25419901667.38,
             25891625577.81,
             24593653861.77,
             23138966353.44,
@@ -1534,7 +1533,8 @@
             30413309072.0,
             30443159922.93,
             30253968253.97,
-            28876587038.93
+            28876587038.93,
+            29374962401.49
           ],
           "ratio_badge": ""
         },
@@ -1545,22 +1545,21 @@
           "desc": "Monto total de dinero físico emitido por el BCRA fuera del sistema financiero.",
           "source": "BCRA",
           "freq": "Mensual",
-          "value": 29.93,
-          "display_value": "$ 29,93",
-          "display_change": "-8.19% m/m",
-          "var_ia": "+24.19% i.a.",
+          "value": 30.4,
+          "display_value": "$ 30,40",
+          "display_change": "+1.57% m/m",
+          "var_ia": "+13.22% i.a.",
           "unit_type": "currency_ars_billions",
           "unit_prefix": "$ ",
           "unit_suffix": "",
           "unit_badge": "Billones de Pesos ($)",
           "decimals": 2,
-          "latest_date_raw": "2026-11-01",
-          "latest_date": "Nov 2026",
+          "latest_date_raw": "2026-12-01",
+          "latest_date": "Dic 2026",
           "range_min": 0.23,
           "range_max": 32.6,
-          "total_points": 163,
+          "total_points": 164,
           "sparkline": [
-            19.99,
             20.12,
             20.7,
             21.19,
@@ -1583,7 +1582,8 @@
             31.5,
             32.1,
             32.6,
-            29.93
+            29.93,
+            30.4
           ],
           "ratio_badge": ""
         },
@@ -1594,22 +1594,21 @@
           "desc": "Mide la relación entre el dinero físico en poder del público y el PBI corriente.",
           "source": "BCRA / INDEC",
           "freq": "Trimestral",
-          "value": 2.68,
-          "display_value": "2,68%",
-          "display_change": "-7.90% t/t",
-          "var_ia": "+5.51% i.a.",
+          "value": 2.72,
+          "display_value": "2,72%",
+          "display_change": "+1.49% t/t",
+          "var_ia": "-3.89% i.a.",
           "unit_type": "percent",
           "unit_prefix": "",
           "unit_suffix": "%",
           "unit_badge": "Porcentaje (%)",
           "decimals": 2,
-          "latest_date_raw": "2026-11-01",
-          "latest_date": "Nov 2026",
+          "latest_date_raw": "2026-12-01",
+          "latest_date": "Dic 2026",
           "range_min": 1.6,
           "range_max": 7.88,
-          "total_points": 163,
+          "total_points": 164,
           "sparkline": [
-            2.82,
             2.76,
             2.84,
             2.9,
@@ -1632,7 +1631,8 @@
             2.9,
             2.92,
             2.91,
-            2.68
+            2.68,
+            2.72
           ],
           "ratio_badge": "Billetes / PBI"
         },
@@ -1643,22 +1643,21 @@
           "desc": "Valor dolarizado por el Dólar MEP implícito de la fecha para aislar el efecto inflacionario.",
           "source": "INDEC / BCRA / Dólar MEP",
           "freq": "Mensual",
-          "value": 18009507190.57,
-          "display_value": "USD 18.010",
-          "display_change": "-12.99% m/m",
-          "var_ia": "+10.81% i.a.",
+          "value": 18287914335.56,
+          "display_value": "USD 18.288",
+          "display_change": "+1.55% m/m",
+          "var_ia": "+2.27% i.a.",
           "unit_type": "currency_usd_millions",
           "unit_prefix": "USD ",
           "unit_suffix": "",
           "unit_badge": "Millones de USD",
           "decimals": 0,
-          "latest_date_raw": "2026-11-01",
-          "latest_date": "Nov 2026",
+          "latest_date_raw": "2026-12-01",
+          "latest_date": "Dic 2026",
           "range_min": 6363636363.64,
           "range_max": 42359249329.76,
-          "total_points": 163,
+          "total_points": 164,
           "sparkline": [
-            17092774690.04,
             17223078240.03,
             16811500040.61,
             16057896332.22,
@@ -1681,7 +1680,8 @@
             20470496490.77,
             20616570327.55,
             20698412698.41,
-            18009507190.57
+            18009507190.57,
+            18287914335.56
           ],
           "ratio_badge": ""
         }
@@ -2546,45 +2546,45 @@
           "desc": "Activos externos líquidos totales controlados por el BCRA (oro, divisas, swap de China, depósitos), medido en millones de dólares.",
           "source": "BCRA",
           "freq": "Diario",
-          "value": 47434.0,
-          "display_value": "USD 47.434",
-          "display_change": "-2.61% diario",
-          "var_ia": "+13.55% i.a.",
+          "value": 48805.0,
+          "display_value": "USD 48.805",
+          "display_change": "-1.15% diario",
+          "var_ia": "+16.53% i.a.",
           "unit_type": "currency_usd_millions",
           "unit_prefix": "USD ",
           "unit_suffix": "",
           "unit_badge": "Millones de USD",
           "decimals": 0,
-          "latest_date_raw": "2026-11-30",
-          "latest_date": "Nov 2026",
+          "latest_date_raw": "2026-12-02",
+          "latest_date": "2 Dic 2026",
           "range_min": 10071.0,
           "range_max": 54905.0,
-          "total_points": 1319,
+          "total_points": 1321,
           "sparkline": [
-            42226.0,
-            44186.0,
-            44871.0,
-            45675.0,
-            44904.0,
-            45825.0,
-            43713.0,
-            44759.0,
-            45843.0,
-            45953.0,
-            46748.0,
-            47867.0,
-            47508.0,
-            48273.0,
-            49036.0,
-            50058.0,
-            50006.0,
-            50492.0,
-            50003.0,
-            46092.0,
-            50043.0,
-            50164.0,
-            49474.0,
-            47434.0
+            42418.0,
+            44782.0,
+            45397.0,
+            44753.0,
+            46635.0,
+            45767.0,
+            43841.0,
+            45435.0,
+            46174.0,
+            46144.0,
+            47909.0,
+            47834.0,
+            46936.0,
+            48724.0,
+            49187.0,
+            49457.0,
+            50660.0,
+            50760.0,
+            49803.0,
+            48657.0,
+            50153.0,
+            50439.0,
+            49553.0,
+            48805.0
           ],
           "ratio_badge": ""
         },
@@ -2595,45 +2595,45 @@
           "desc": "Mide el stock de reservas brutas del Banco Central como porcentaje del Producto Bruto Interno.",
           "source": "BCRA / INDEC",
           "freq": "Diario",
-          "value": 6.68,
-          "display_value": "6,68%",
-          "display_change": "-2.62% t/t",
-          "var_ia": "+1.37% i.a.",
+          "value": 6.87,
+          "display_value": "6,87%",
+          "display_change": "-1.15% t/t",
+          "var_ia": "+3.93% i.a.",
           "unit_type": "percent",
           "unit_prefix": "",
           "unit_suffix": "%",
           "unit_badge": "Porcentaje (%)",
           "decimals": 2,
-          "latest_date_raw": "2026-11-30",
-          "latest_date": "Nov 2026",
+          "latest_date_raw": "2026-12-02",
+          "latest_date": "2 Dic 2026",
           "range_min": 1.84,
           "range_max": 19.43,
-          "total_points": 1319,
+          "total_points": 1321,
           "sparkline": [
-            6.66,
-            6.65,
-            6.75,
-            6.87,
-            6.75,
-            6.25,
-            5.97,
-            6.11,
-            6.26,
-            6.27,
-            6.38,
-            6.78,
+            6.69,
             6.73,
-            6.84,
-            6.95,
-            7.1,
-            7.09,
-            7.16,
-            7.09,
-            6.53,
-            7.05,
-            7.06,
+            6.83,
+            6.73,
+            7.01,
+            6.25,
+            5.98,
+            6.2,
+            6.3,
+            6.3,
+            6.54,
+            6.78,
+            6.65,
+            6.9,
             6.97,
-            6.68
+            7.01,
+            7.18,
+            7.2,
+            7.06,
+            6.85,
+            7.06,
+            7.1,
+            6.98,
+            6.87
           ],
           "ratio_badge": "Reservas / PBI"
         },
@@ -26606,7 +26606,8 @@
         "2026-08-01",
         "2026-09-01",
         "2026-10-01",
-        "2026-11-01"
+        "2026-11-01",
+        "2026-12-01"
       ],
       "prices": [
         0.336845869,
@@ -26765,7 +26766,8 @@
         46.8,
         47.4,
         47.65,
-        47.99
+        47.99,
+        48.83
       ]
     },
     "base_monetaria_pbi": {
@@ -26926,7 +26928,8 @@
         "2026-08-01",
         "2026-09-01",
         "2026-10-01",
-        "2026-11-01"
+        "2026-11-01",
+        "2026-12-01"
       ],
       "prices": [
         9.15,
@@ -27085,7 +27088,8 @@
         4.31,
         4.32,
         4.26,
-        4.29
+        4.29,
+        4.37
       ]
     },
     "base_monetaria_usd": {
@@ -27246,7 +27250,8 @@
         "2026-08-01",
         "2026-09-01",
         "2026-10-01",
-        "2026-11-01"
+        "2026-11-01",
+        "2026-12-01"
       ],
       "prices": [
         33853856180.9,
@@ -27405,7 +27410,8 @@
         30413309072.0,
         30443159922.93,
         30253968253.97,
-        28876587038.93
+        28876587038.93,
+        29374962401.49
       ]
     },
     "billetes_circulacion": {
@@ -27572,7 +27578,8 @@
         "2026-08-01",
         "2026-09-01",
         "2026-10-01",
-        "2026-11-01"
+        "2026-11-01",
+        "2026-12-01"
       ],
       "prices": [
         0.23,
@@ -27737,7 +27744,8 @@
         31.5,
         32.1,
         32.6,
-        29.93
+        29.93,
+        30.4
       ]
     },
     "billetes_circulacion_pbi": {
@@ -27904,7 +27912,8 @@
         "2026-08-01",
         "2026-09-01",
         "2026-10-01",
-        "2026-11-01"
+        "2026-11-01",
+        "2026-12-01"
       ],
       "prices": [
         6.79,
@@ -28069,7 +28078,8 @@
         2.9,
         2.92,
         2.91,
-        2.68
+        2.68,
+        2.72
       ]
     },
     "billetes_circulacion_usd": {
@@ -28236,7 +28246,8 @@
         "2026-08-01",
         "2026-09-01",
         "2026-10-01",
-        "2026-11-01"
+        "2026-11-01",
+        "2026-12-01"
       ],
       "prices": [
         25842696629.21,
@@ -28401,7 +28412,8 @@
         20470496490.77,
         20616570327.55,
         20698412698.41,
-        18009507190.57
+        18009507190.57,
+        18287914335.56
       ]
     },
     "recaudacion_iva": {
@@ -34670,7 +34682,9 @@
         "2026-11-25",
         "2026-11-26",
         "2026-11-27",
-        "2026-11-30"
+        "2026-11-30",
+        "2026-12-01",
+        "2026-12-02"
       ],
       "prices": [
         15088.0,
@@ -35991,7 +36005,9 @@
         48748.0,
         48733.0,
         48706.0,
-        47434.0
+        47434.0,
+        49371.0,
+        48805.0
       ]
     },
     "reservas_pbi": {
@@ -37314,7 +37330,9 @@
         "2026-11-25",
         "2026-11-26",
         "2026-11-27",
-        "2026-11-30"
+        "2026-11-30",
+        "2026-12-01",
+        "2026-12-02"
       ],
       "prices": [
         2.76,
@@ -38635,7 +38653,9 @@
         6.86,
         6.86,
         6.86,
-        6.68
+        6.68,
+        6.95,
+        6.87
       ]
     },
     "ratio_reservas_deuda_externa": {
@@ -89354,7 +89374,6 @@
     },
     "base_monetaria": {
       "dates": [
-        "2024-12-01",
         "2025-01-01",
         "2025-02-01",
         "2025-03-01",
@@ -89377,10 +89396,10 @@
         "2026-08-01",
         "2026-09-01",
         "2026-10-01",
-        "2026-11-01"
+        "2026-11-01",
+        "2026-12-01"
       ],
       "prices": [
-        29.728575,
         30.246597,
         30.282166,
         30.53418,
@@ -89403,12 +89422,12 @@
         46.8,
         47.4,
         47.65,
-        47.99
+        47.99,
+        48.83
       ]
     },
     "base_monetaria_pbi": {
       "dates": [
-        "2024-12-01",
         "2025-01-01",
         "2025-02-01",
         "2025-03-01",
@@ -89431,10 +89450,10 @@
         "2026-08-01",
         "2026-09-01",
         "2026-10-01",
-        "2026-11-01"
+        "2026-11-01",
+        "2026-12-01"
       ],
       "prices": [
-        4.2,
         4.15,
         4.15,
         4.18,
@@ -89457,12 +89476,12 @@
         4.31,
         4.32,
         4.26,
-        4.29
+        4.29,
+        4.37
       ]
     },
     "base_monetaria_usd": {
       "dates": [
-        "2024-12-01",
         "2025-01-01",
         "2025-02-01",
         "2025-03-01",
@@ -89485,10 +89504,10 @@
         "2026-08-01",
         "2026-09-01",
         "2026-10-01",
-        "2026-11-01"
+        "2026-11-01",
+        "2026-12-01"
       ],
       "prices": [
-        25419901667.38,
         25891625577.81,
         24593653861.77,
         23138966353.44,
@@ -89511,12 +89530,12 @@
         30413309072.0,
         30443159922.93,
         30253968253.97,
-        28876587038.93
+        28876587038.93,
+        29374962401.49
       ]
     },
     "billetes_circulacion": {
       "dates": [
-        "2024-12-01",
         "2025-01-01",
         "2025-02-01",
         "2025-03-01",
@@ -89539,10 +89558,10 @@
         "2026-08-01",
         "2026-09-01",
         "2026-10-01",
-        "2026-11-01"
+        "2026-11-01",
+        "2026-12-01"
       ],
       "prices": [
-        19.99,
         20.12,
         20.7,
         21.19,
@@ -89565,12 +89584,12 @@
         31.5,
         32.1,
         32.6,
-        29.93
+        29.93,
+        30.4
       ]
     },
     "billetes_circulacion_pbi": {
       "dates": [
-        "2024-12-01",
         "2025-01-01",
         "2025-02-01",
         "2025-03-01",
@@ -89593,10 +89612,10 @@
         "2026-08-01",
         "2026-09-01",
         "2026-10-01",
-        "2026-11-01"
+        "2026-11-01",
+        "2026-12-01"
       ],
       "prices": [
-        2.82,
         2.76,
         2.84,
         2.9,
@@ -89619,12 +89638,12 @@
         2.9,
         2.92,
         2.91,
-        2.68
+        2.68,
+        2.72
       ]
     },
     "billetes_circulacion_usd": {
       "dates": [
-        "2024-12-01",
         "2025-01-01",
         "2025-02-01",
         "2025-03-01",
@@ -89647,10 +89666,10 @@
         "2026-08-01",
         "2026-09-01",
         "2026-10-01",
-        "2026-11-01"
+        "2026-11-01",
+        "2026-12-01"
       ],
       "prices": [
-        17092774690.04,
         17223078240.03,
         16811500040.61,
         16057896332.22,
@@ -89673,7 +89692,8 @@
         20470496490.77,
         20616570327.55,
         20698412698.41,
-        18009507190.57
+        18009507190.57,
+        18287914335.56
       ]
     },
     "recaudacion_iva": {
@@ -90596,8 +90616,6 @@
     },
     "reservas_brutas": {
       "dates": [
-        "2026-10-23",
-        "2026-10-26",
         "2026-10-27",
         "2026-10-28",
         "2026-10-29",
@@ -90619,39 +90637,39 @@
         "2026-11-25",
         "2026-11-26",
         "2026-11-27",
-        "2026-11-30"
+        "2026-11-30",
+        "2026-12-01",
+        "2026-12-02"
       ],
       "prices": [
-        42226.0,
-        44186.0,
-        44871.0,
-        45675.0,
-        44904.0,
-        45825.0,
-        43713.0,
-        44759.0,
-        45843.0,
-        45953.0,
-        46748.0,
-        47867.0,
-        47508.0,
-        48273.0,
-        49036.0,
-        50058.0,
-        50006.0,
-        50492.0,
-        50003.0,
-        46092.0,
-        50043.0,
-        50164.0,
-        49474.0,
-        47434.0
+        42418.0,
+        44782.0,
+        45397.0,
+        44753.0,
+        46635.0,
+        45767.0,
+        43841.0,
+        45435.0,
+        46174.0,
+        46144.0,
+        47909.0,
+        47834.0,
+        46936.0,
+        48724.0,
+        49187.0,
+        49457.0,
+        50660.0,
+        50760.0,
+        49803.0,
+        48657.0,
+        50153.0,
+        50439.0,
+        49553.0,
+        48805.0
       ]
     },
     "reservas_pbi": {
       "dates": [
-        "2026-10-23",
-        "2026-10-26",
         "2026-10-27",
         "2026-10-28",
         "2026-10-29",
@@ -90673,33 +90691,35 @@
         "2026-11-25",
         "2026-11-26",
         "2026-11-27",
-        "2026-11-30"
+        "2026-11-30",
+        "2026-12-01",
+        "2026-12-02"
       ],
       "prices": [
-        6.66,
-        6.65,
-        6.75,
-        6.87,
-        6.75,
-        6.25,
-        5.97,
-        6.11,
-        6.26,
-        6.27,
-        6.38,
-        6.78,
+        6.69,
         6.73,
-        6.84,
-        6.95,
-        7.1,
-        7.09,
-        7.16,
-        7.09,
-        6.53,
-        7.05,
-        7.06,
+        6.83,
+        6.73,
+        7.01,
+        6.25,
+        5.98,
+        6.2,
+        6.3,
+        6.3,
+        6.54,
+        6.78,
+        6.65,
+        6.9,
         6.97,
-        6.68
+        7.01,
+        7.18,
+        7.2,
+        7.06,
+        6.85,
+        7.06,
+        7.1,
+        6.98,
+        6.87
       ]
     },
     "ratio_reservas_deuda_externa": {
