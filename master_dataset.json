@@ -2,7 +2,7 @@
   "metadata": {
     "title": "Tablero de Indicadores Económicos",
     "version": "3.5.0",
-    "last_updated": "2026-12-05 02:46:46",
+    "last_updated": "2026-12-05 17:45:52",
     "total_categories": 12,
     "total_indicators": 155
   },
@@ -903,42 +903,42 @@
           "freq": "Diario",
           "value": 2229.3,
           "display_value": "$ 2.229,30",
-          "display_change": "+0.07% diario",
-          "var_ia": "+33.21% i.a.",
+          "display_change": "0.00% diario",
+          "var_ia": "+33.11% i.a.",
           "unit_type": "currency_ars",
           "unit_prefix": "$ ",
           "unit_suffix": "",
           "unit_badge": "En Pesos ($)",
           "decimals": 0,
-          "latest_date_raw": "2026-12-05",
-          "latest_date": "5 Dic 2026",
+          "latest_date_raw": "2026-12-06",
+          "latest_date": "6 Dic 2026",
           "range_min": 14.05,
           "range_max": 2229.3,
-          "total_points": 3902,
+          "total_points": 3903,
           "sparkline": [
-            1886.96,
-            1912.36,
+            1893.28,
+            1914.5,
             1931.64,
-            1953.23,
+            1954.85,
             1969.47,
-            1985.84,
-            2001.54,
-            2012.67,
+            1987.49,
+            2002.93,
+            2016.85,
             2029.47,
             2041.81,
-            2055.49,
+            2056.74,
             2068.01,
-            2076.82,
-            2094.86,
-            2106.13,
-            2122.91,
+            2082.26,
+            2096.27,
+            2110.37,
+            2124.1,
             2133.67,
-            2146.9,
+            2148.11,
             2159.1,
-            2172.25,
+            2173.57,
             2185.48,
-            2196.12,
-            2214.79,
+            2200.38,
+            2216.4,
             2229.3
           ],
           "ratio_badge": ""
@@ -1496,10 +1496,10 @@
           "desc": "Valor dolarizado por el Dólar MEP implícito de la fecha para aislar el efecto inflacionario.",
           "source": "INDEC / BCRA / Dólar MEP",
           "freq": "Mensual",
-          "value": 29374962401.49,
-          "display_value": "USD 29.375",
-          "display_change": "+1.73% m/m",
-          "var_ia": "+2.68% i.a.",
+          "value": 29426298662.17,
+          "display_value": "USD 29.426",
+          "display_change": "+1.90% m/m",
+          "var_ia": "+2.86% i.a.",
           "unit_type": "currency_usd_millions",
           "unit_prefix": "USD ",
           "unit_suffix": "",
@@ -1534,7 +1534,7 @@
             30443159922.93,
             30253968253.97,
             28876587038.93,
-            29374962401.49
+            29426298662.17
           ],
           "ratio_badge": ""
         },
@@ -1643,10 +1643,10 @@
           "desc": "Valor dolarizado por el Dólar MEP implícito de la fecha para aislar el efecto inflacionario.",
           "source": "INDEC / BCRA / Dólar MEP",
           "freq": "Mensual",
-          "value": 18287914335.56,
-          "display_value": "USD 18.288",
-          "display_change": "+1.55% m/m",
-          "var_ia": "+2.27% i.a.",
+          "value": 18319874653.49,
+          "display_value": "USD 18.320",
+          "display_change": "+1.72% m/m",
+          "var_ia": "+2.45% i.a.",
           "unit_type": "currency_usd_millions",
           "unit_prefix": "USD ",
           "unit_suffix": "",
@@ -1681,7 +1681,7 @@
             20616570327.55,
             20698412698.41,
             18009507190.57,
-            18287914335.56
+            18319874653.49
           ],
           "ratio_badge": ""
         }
@@ -3183,10 +3183,10 @@
           "desc": "Diferencial de tasa de rendimiento exigida a los bonos soberanos argentinos sobre los bonos del Tesoro de EE.UU., medido por J.P. Morgan.",
           "source": "J.P. Morgan / Rava",
           "freq": "Diario",
-          "value": 984.0,
-          "display_value": "984 bps",
-          "display_change": "0.00% diario",
-          "var_ia": "+55.21% i.a.",
+          "value": 923.0,
+          "display_value": "923 bps",
+          "display_change": "-6.20% diario",
+          "var_ia": "+45.58% i.a.",
           "unit_type": "bps",
           "unit_prefix": "",
           "unit_suffix": " bps",
@@ -3221,7 +3221,7 @@
             765.0,
             873.0,
             1035.0,
-            984.0
+            923.0
           ],
           "ratio_badge": ""
         }
@@ -19679,7 +19679,8 @@
         "2026-12-02",
         "2026-12-03",
         "2026-12-04",
-        "2026-12-05"
+        "2026-12-05",
+        "2026-12-06"
       ],
       "prices": [
         14.05,
@@ -23583,6 +23584,7 @@
         2224.45,
         2226.07,
         2227.68,
+        2229.3,
         2229.3
       ]
     },
@@ -27411,7 +27413,7 @@
         30443159922.93,
         30253968253.97,
         28876587038.93,
-        29374962401.49
+        29426298662.17
       ]
     },
     "billetes_circulacion": {
@@ -28413,7 +28415,7 @@
         20616570327.55,
         20698412698.41,
         18009507190.57,
-        18287914335.56
+        18319874653.49
       ]
     },
     "recaudacion_iva": {
@@ -59197,7 +59199,7 @@
         969.0,
         996.0,
         984.0,
-        984.0
+        923.0
       ]
     },
     "ripte_val": {
@@ -88834,7 +88836,6 @@
     },
     "uva_val": {
       "dates": [
-        "2026-11-12",
         "2026-11-13",
         "2026-11-14",
         "2026-11-15",
@@ -88857,32 +88858,33 @@
         "2026-12-02",
         "2026-12-03",
         "2026-12-04",
-        "2026-12-05"
+        "2026-12-05",
+        "2026-12-06"
       ],
       "prices": [
-        1886.96,
-        1912.36,
+        1893.28,
+        1914.5,
         1931.64,
-        1953.23,
+        1954.85,
         1969.47,
-        1985.84,
-        2001.54,
-        2012.67,
+        1987.49,
+        2002.93,
+        2016.85,
         2029.47,
         2041.81,
-        2055.49,
+        2056.74,
         2068.01,
-        2076.82,
-        2094.86,
-        2106.13,
-        2122.91,
+        2082.26,
+        2096.27,
+        2110.37,
+        2124.1,
         2133.67,
-        2146.9,
+        2148.11,
         2159.1,
-        2172.25,
+        2173.57,
         2185.48,
-        2196.12,
-        2214.79,
+        2200.38,
+        2216.4,
         2229.3
       ]
     },
@@ -89531,7 +89533,7 @@
         30443159922.93,
         30253968253.97,
         28876587038.93,
-        29374962401.49
+        29426298662.17
       ]
     },
     "billetes_circulacion": {
@@ -89693,7 +89695,7 @@
         20616570327.55,
         20698412698.41,
         18009507190.57,
-        18287914335.56
+        18319874653.49
       ]
     },
     "recaudacion_iva": {
@@ -91367,7 +91369,7 @@
         765.0,
         873.0,
         1035.0,
-        984.0
+        923.0
       ]
     },
     "ripte_val": {
