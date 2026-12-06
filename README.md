@@ -8,7 +8,7 @@ Tablero interactivo y auto-actualizable de indicadores macroeconómicos y financ
 ---
 
 ## Características Principales
-- **12 Categorías Macroeconómicas y 88 Indicadores:**
+- **12 Categorías Macroeconómicas y 155 Indicadores:**
   - Precios y Costo de Vida (IPC, Canastas CBA/CBT, UVA)
   - Agregados Monetarios (Base Monetaria, B1, B2, B3, Billetes en circulación)
   - Sector Fiscal (Recaudación IVA, Seg. Social, Resultado Primario y Financiero)
@@ -32,10 +32,14 @@ Tablero interactivo y auto-actualizable de indicadores macroeconómicos y financ
 
 ---
 
-## Actualización Diaria Automática
-El repositorio cuenta con un flujo de trabajo de **GitHub Actions** (`.github/workflows/daily_update.yml`) configurado para ejecutarse diariamente de forma automática (a las 06:00 y 18:00 ART):
-1. Extrae y audita los datos de fuentes oficiales (ArgentinaDatos, BCRA, INDEC).
-2. Valida la integridad de las 88 series temporales y recalcula variaciones y regresiones.
+## Actualización Automática (Diaria y Semanal)
+El repositorio cuenta con dos flujos de trabajo de **GitHub Actions**:
+- **Diario** (`.github/workflows/daily_update.yml`): se ejecuta 4 veces al día (06:00, 10:00, 14:00 y 18:00 ART) para mantener al día las series diarias y publicaciones oficiales.
+- **Semanal** (`.github/workflows/weekly_audit_update.yml`): se ejecuta todos los lunes a las 09:00 ART (12:00 UTC) para realizar un barrido completo y generar una auditoría integral de los 155 indicadores en GitHub Actions (`auditar_tablero.py`).
+
+Cada ejecución:
+1. Extrae datos de fuentes oficiales (ArgentinaDatos, BCRA, INDEC, datos.gob.ar).
+2. Valida la integridad y frescura de las 155 series temporales (`auditar_tablero.py`) y recalcula variaciones y regresiones.
 3. Compila y publica la nueva versión del tablero automáticamente en GitHub Pages.
 
 ---
