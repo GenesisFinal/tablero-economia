@@ -764,7 +764,7 @@ def build_index_html():
     }}
 
     // Clean Spanish Date Formatter for Chart X-Axis and Tooltips
-    function formatDateSpanish(dateStr, formatType = 'short') {{
+    function formatDateSpanish(dateStr, formatType = 'short', freq = null) {{
       if (!dateStr || dateStr.length < 4) return dateStr;
       const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
       const monthsFull = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
@@ -777,7 +777,8 @@ def build_index_html():
           const mStr = (m >= 1 && m <= 12) ? months[m - 1] : parts[1];
           const mFullStr = (m >= 1 && m <= 12) ? monthsFull[m - 1] : parts[1];
 
-          if (parts.length === 3 && parts[2] !== '01') {{
+          const isDayVisible = parts.length === 3 && (freq === 'Diario' || (!freq && !['01', '28', '29', '30', '31'].includes(parts[2])));
+          if (isDayVisible) {{
             const d = parseInt(parts[2], 10);
             if (formatType === 'full') return `${{d}} de ${{mFullStr}} de ${{y}}`;
             return `${{d}} ${{mStr}} ${{y.slice(-2)}}`;
@@ -1639,6 +1640,20 @@ def build_index_html():
       const {{ dates: filteredDates, prices: filteredPrices }} = filterSeriesByCalendar(rawDates, rawPrices, modalState.period);
       const targetLen = filteredPrices.length;
 
+      // Keep modal range & point count stats synced to active period
+      const rangeEl = document.getElementById('modal-stat-range');
+      const ptsEl = document.getElementById('modal-stat-pts');
+      if (rangeEl && filteredPrices.length) {{
+        const pMin = Math.min(...filteredPrices);
+        const pMax = Math.max(...filteredPrices);
+        rangeEl.innerText = `${{formatValueWithMeta(pMin, meta)}} / ${{formatValueWithMeta(pMax, meta)}}`;
+      }}
+      if (ptsEl) {{
+        ptsEl.innerText = filteredPrices.length < rawPrices.length
+          ? `${{filteredPrices.length}} de ${{rawPrices.length}} registros (${{modalState.period}})`
+          : `${{rawPrices.length}} registros históricos`;
+      }}
+
       // Calculate 85% min and 115% max Y-scale padding for realistic, non-distorted visualization
       const scaleBounds = computeScaleBounds(filteredPrices);
 
@@ -1790,7 +1805,7 @@ def build_index_html():
               callbacks: {{
                 title: function(context) {{
                   const rawD = context[0].label;
-                  return formatDateSpanish(rawD, 'full');
+                  return formatDateSpanish(rawD, 'full', modalState.card ? modalState.card.freq : null);
                 }},
                 label: function(context) {{
                   const val = context.raw || 0;
@@ -1863,7 +1878,7 @@ def build_index_html():
                 maxRotation: 30,
                 callback: function(val, index) {{
                   const rawD = this.getLabelForValue(val);
-                  return formatDateSpanish(rawD, 'short');
+                  return formatDateSpanish(rawD, 'short', modalState.card ? modalState.card.freq : null);
                 }}
               }}
             }},
