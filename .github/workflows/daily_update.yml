@@ -11,6 +11,10 @@ permissions:
   pages: write
   id-token: write
 
+concurrency:
+  group: tablero-update
+  cancel-in-progress: false
+
 jobs:
   update-and-deploy:
     runs-on: ubuntu-latest
@@ -39,6 +43,10 @@ jobs:
         run: |
           python build_html.py
 
+      - name: Auditoría de Integridad y Frescura
+        run: |
+          python auditar_tablero.py
+
       - name: Commit y Publicación Automática
         run: |
           git config --global user.name "github-actions[bot]"
@@ -48,5 +56,6 @@ jobs:
             echo "Todos los datos se encuentran al día. Sin cambios pendientes."
           else
             git commit -m "Auto-update: Sincronización oficial de indicadores $(date -u +'%Y-%m-%d %H:%M:%S UTC') [skip ci]"
+            git pull --rebase --autostash origin main || true
             git push
           fi
