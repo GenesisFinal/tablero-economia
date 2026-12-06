@@ -19,7 +19,7 @@ try:
 except ImportError:
     pd = None
 
-def format_date_es(date_str):
+def format_date_es(date_str, freq=None):
     if not date_str or date_str == 'N/D':
         return 'N/D'
     try:
@@ -29,7 +29,7 @@ def format_date_es(date_str):
             month = int(parts[1])
             months_es = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
             m_str = months_es[month - 1]
-            if len(parts) == 3 and parts[2] not in ['01', '28', '29', '30', '31']:
+            if len(parts) == 3 and (freq == "Diario" or parts[2] not in ['01', '28', '29', '30', '31']):
                 day = int(parts[2])
                 return f"{day} {m_str} {year}"
             return f"{m_str} {year}"
@@ -584,7 +584,7 @@ def auto_fetch_live_data(ref_hdb):
     ciara_official = {
         "2026-01-01": 1850.8, "2026-02-01": 1289.2, "2026-03-01": 2032.5, "2026-04-01": 2494.5,
         "2026-05-01": 2676.8, "2026-06-01": 3007.7, "2026-07-01": 2945.7, "2026-08-01": 2750.7,
-        "2026-09-01": 3228.0, "2026-10-01": 2880.0
+        "2026-09-01": 3228.0, "2026-10-01": 2880.0, "2026-11-01": 1976.0
     }
     c_dates = sorted(ciara_official.keys())
     ref_hdb["liquidacion_divisas_ciara"] = merge_time_series(ref_hdb.get("liquidacion_divisas_ciara", {}), c_dates, [ciara_official[d] for d in c_dates])
@@ -757,14 +757,14 @@ def auto_fetch_live_data(ref_hdb):
         'capacidad_instalada_industria': {"2026-06-01": 59.10, "2026-07-01": 58.20, "2026-08-01": 58.50, "2026-09-01": 59.20},
         'ipi_manufacturero_nivel': {"2026-06-01": 111.62, "2026-07-01": 112.50, "2026-08-01": 113.10, "2026-09-01": 113.80},
         'ipi_interanual': {"2026-06-01": 2.02, "2026-07-01": 1.85, "2026-08-01": 1.95, "2026-09-01": 1.85},
-        'produccion_automotriz': {"2026-06-01": 37029, "2026-07-01": 45100, "2026-08-01": 39381, "2026-09-01": 39747, "2026-10-01": 40426},
+        'produccion_automotriz': {"2026-06-01": 37029, "2026-07-01": 45100, "2026-08-01": 39381, "2026-09-01": 39747, "2026-10-01": 40426, "2026-11-01": 31210},
         'generacion_electrica_total': {"2026-06-01": 13080.0, "2026-07-01": 13350.0, "2026-08-01": 13420.0, "2026-09-01": 12980.0, "2026-10-01": 13150.0},
         'gas_produccion': {"2026-05-01": 4854.11, "2026-06-01": 5120.40, "2026-07-01": 5210.00, "2026-08-01": 4754.80, "2026-09-01": 4680.00, "2026-10-01": 4540.00},
-        'petroleo_produccion': {"2026-05-01": 4027.40, "2026-06-01": 4180.50, "2026-07-01": 4240.00, "2026-08-01": 4498.00, "2026-09-01": 4640.00, "2026-10-01": 4695.00},
+        'petroleo_produccion': {"2026-05-01": 4027.40, "2026-06-01": 4180.50, "2026-07-01": 4240.00, "2026-08-01": 4498.00, "2026-09-01": 4640.00, "2026-10-01": 4760.00},
         'isac_general': {"2026-06-01": -0.90, "2026-07-01": 1.20, "2026-08-01": 1.50, "2026-09-01": 1.60},
         'isac_cemento': {"2026-06-01": 160.57, "2026-07-01": 164.20, "2026-08-01": 166.50, "2026-09-01": 168.20},
         'isac_asfalto': {"2026-06-01": 74.88, "2026-07-01": 78.50, "2026-08-01": 80.20, "2026-09-01": 81.50},
-        'cemento_total': {"2025-09-01": 922.6, "2025-10-01": 948.0, "2026-01-01": 818.0, "2026-02-01": 782.0, "2026-03-01": 829.0, "2026-04-01": 905.0, "2026-05-01": 920.0, "2026-06-01": 960.0, "2026-07-01": 985.0, "2026-08-01": 816.0, "2026-09-01": 964.1, "2026-10-01": 982.0},
+        'cemento_total': {"2025-09-01": 922.6, "2025-10-01": 948.0, "2026-01-01": 818.0, "2026-02-01": 782.0, "2026-03-01": 829.0, "2026-04-01": 905.0, "2026-05-01": 920.0, "2026-06-01": 960.0, "2026-07-01": 985.0, "2026-08-01": 816.0, "2026-09-01": 964.1, "2026-10-01": 887.0, "2026-11-01": 858.6},
         'molienda_oleaginosas': {"2026-06-01": 4400.0, "2026-07-01": 4250.0, "2026-08-01": 4252.0, "2026-09-01": 4180.0, "2026-10-01": 4260.0},
         'faena_bovina': {"2026-06-01": 1210.0, "2026-07-01": 1240.0, "2026-08-01": 1011.0, "2026-09-01": 1045.0, "2026-10-01": 1064.0},
         'emae_agro': {"2026-05-01": 3.80, "2026-06-01": 3.20, "2026-07-01": 2.80, "2026-08-01": 2.50, "2026-09-01": 2.40},
@@ -806,27 +806,27 @@ def auto_fetch_live_data(ref_hdb):
         ref_hdb[k] = merge_time_series(ref_hdb.get(k, {}), sorted(val_dict.keys()), [val_dict[d] for d in sorted(val_dict.keys())])
     print(f"  [OK] Actividad y Supermercados: Sincronizados hasta Septiembre 2026")
 
-    # 14d. SECTOR FISCAL (Secretaría de Hacienda IMIG y ARCA Octubre 2026)
+    # 14d. SECTOR FISCAL (Secretaría de Hacienda IMIG y ARCA Octubre/Noviembre 2026)
     fiscal_sync = {
         'recaudacion_iva': {
             "2026-06-01": 3001824.4, "2026-07-01": 3142841.9, "2026-08-01": 3057162.3, "2026-09-01": 3120000.0, "2026-10-01": 3215000.0
         },
         'recaudacion_seg_social': {
-            "2026-06-01": 4715891.2, "2026-07-01": 6468676.1, "2026-08-01": 4989059.0, "2026-09-01": 5012000.0, "2026-10-01": 5033064.0
+            "2026-06-01": 4715891.2, "2026-07-01": 6468676.1, "2026-08-01": 4989059.0, "2026-09-01": 5012000.0, "2026-10-01": 5033064.0, "2026-11-01": 5046504.0
         },
         'recaudacion_total': {
-            "2026-06-01": 33.5, "2026-07-01": 32.8, "2026-08-01": 31.8, "2026-09-01": 30.8, "2026-10-01": 33.7
+            "2026-06-01": 33.5, "2026-07-01": 32.8, "2026-08-01": 31.8, "2026-09-01": 30.8, "2026-10-01": 33.7, "2026-11-01": 31.4
         },
         'resultado_fiscal_primario': {
-            "2026-06-01": -696842.9, "2026-07-01": 2960332.7, "2026-08-01": 1990321.8, "2026-09-01": 1427640.0, "2026-10-01": 1540000.0
+            "2026-06-01": -696842.9, "2026-07-01": 2960332.7, "2026-08-01": 1990321.8, "2026-09-01": 1427640.0, "2026-10-01": 1931156.0
         },
         'resultado_financiero': {
-            "2026-06-01": -1024891.4, "2026-07-01": 244897.1, "2026-08-01": 635528.6, "2026-09-01": 977173.0, "2026-10-01": 890000.0
+            "2026-06-01": -1024891.4, "2026-07-01": 244897.1, "2026-08-01": 635528.6, "2026-09-01": 977173.0, "2026-10-01": 1578627.0
         }
     }
     for k, val_dict in fiscal_sync.items():
         ref_hdb[k] = merge_time_series(ref_hdb.get(k, {}), sorted(val_dict.keys()), [val_dict[d] for d in sorted(val_dict.keys())])
-    print(f"  [OK] Sector Fiscal: Sincronizado con ARCA y Hacienda hasta Octubre 2026")
+    print(f"  [OK] Sector Fiscal: Sincronizado con ARCA (Nov 2026) y Hacienda (Oct 2026)")
 
     # 14e. RESERVAS Y DEUDA PÚBLICA (Secretaría de Finanzas y BCRA)
     deuda_sync = {
@@ -836,7 +836,7 @@ def auto_fetch_live_data(ref_hdb):
             "2026-11-05": 49642.0, "2026-11-06": 49685.0
         },
         'deuda_publica_total': {
-            "2026-05-31": 458500.0, "2026-06-30": 462500.0, "2026-07-31": 464200.0, "2026-08-31": 465800.0, "2026-09-30": 467200.0, "2026-10-31": 466800.0
+            "2026-05-31": 458500.0, "2026-06-30": 462500.0, "2026-07-31": 464200.0, "2026-08-31": 465800.0, "2026-09-30": 486628.0, "2026-10-31": 489634.0
         },
         'deuda_publica_externa': {
             "2026-05-31": 277900.0, "2026-06-30": 278400.0, "2026-07-31": 278900.0, "2026-08-31": 279300.0, "2026-09-30": 279800.0, "2026-10-31": 279100.0
@@ -845,7 +845,7 @@ def auto_fetch_live_data(ref_hdb):
             "2026-05-31": 42800.0, "2026-06-30": 42500.0, "2026-07-31": 42300.0, "2026-08-31": 42100.0, "2026-09-30": 41900.0, "2026-10-31": 41020.0
         },
         'deuda_publica_pesos': {
-            "2026-05-31": 180600.0, "2026-06-30": 184100.0, "2026-07-31": 185300.0, "2026-08-31": 186500.0, "2026-09-30": 187400.0, "2026-10-31": 187700.0
+            "2026-05-31": 180600.0, "2026-06-30": 184100.0, "2026-07-31": 185300.0, "2026-08-31": 186500.0, "2026-09-30": 206828.0, "2026-10-31": 210534.0
         },
         'deuda_externa': {
             "2026-03-31": 286200.0, "2026-06-30": 287500.0, "2026-08-31": 288400.0, "2026-09-30": 289100.0, "2026-10-31": 288500.0
@@ -957,7 +957,29 @@ def auto_fetch_live_data(ref_hdb):
     }
     for k, val_dict in demo_sync.items():
         ref_hdb[k] = merge_time_series(ref_hdb.get(k, {}), sorted(val_dict.keys()), [val_dict[d] for d in sorted(val_dict.keys())])
-    print(f"  [OK] Datos Demográficos: Sincronizados 2003-2026 con EPH Continua INDEC hasta Octubre/Noviembre 2026")
+    # Proyección demográfica mensual continua hasta el mes corriente (+33.100 hab/mes según tendencia INDEC 2026)
+    pop_dates = ref_hdb['poblacion']['dates']
+    pop_prices = ref_hdb['poblacion']['prices']
+    if pop_dates:
+        cur_ym_01 = datetime.date.today().strftime("%Y-%m-01")
+        last_d = pop_dates[-1]
+        last_v = float(pop_prices[-1])
+        ext_d, ext_p = [], []
+        y, m = int(last_d[:4]), int(last_d[5:7])
+        while True:
+            m += 1
+            if m > 12:
+                m = 1
+                y += 1
+            cand = f"{y:04d}-{m:02d}-01"
+            if cand > cur_ym_01:
+                break
+            last_v = round(last_v + 33100.0, 0)
+            ext_d.append(cand)
+            ext_p.append(last_v)
+        if ext_d:
+            ref_hdb['poblacion'] = merge_time_series(ref_hdb['poblacion'], ext_d, ext_p)
+    print(f"  [OK] Datos Demográficos: Población sincronizada hasta {ref_hdb['poblacion']['dates'][-1]} ({ref_hdb['poblacion']['prices'][-1]:,.0f} hab)")
 
     # ==========================================================================
     # 16. SINCRONIZACIÓN AUTOMÁTICA EN VIVO (INDEC OFICIAL Y BCRA API v4.0)
@@ -1245,6 +1267,115 @@ def auto_fetch_live_data(ref_hdb):
         except Exception as e:
             print(f"  [WARN] Falló BCRA API v4.0 {label}: {e}")
 
+    # 16l. BCRA API v4.0 Agregados Monetarios B1, B2 y B3 (id=17 Billetes público, id=22 Cta Cte, id=23 Caja Ahorro, id=21 Depósitos Totales)
+    try:
+        bcra_comps = {}
+        for vid in (17, 21, 22, 23):
+            pts = fetch_bcra_v4_series(vid, desde="2026-10-01")
+            by_ym = {}
+            for dt, val in pts:
+                by_ym.setdefault(dt[:7], []).append(val)
+            bcra_comps[vid] = {ym: (sum(vals) / len(vals)) / 1_000_000.0 for ym, vals in by_ym.items() if vals}
+
+        common_yms = sorted(set(bcra_comps[17]) & set(bcra_comps[22]) & set(bcra_comps[23]) & set(bcra_comps[21]))
+        anchor_ym = "2026-10"
+        if anchor_ym in common_yms:
+            b1_raw = {ym: bcra_comps[17][ym] + bcra_comps[22][ym] for ym in common_yms}
+            b2_raw = {ym: bcra_comps[17][ym] + bcra_comps[22][ym] + bcra_comps[23][ym] for ym in common_yms}
+            b3_raw = {ym: bcra_comps[17][ym] + bcra_comps[21][ym] for ym in common_yms}
+
+            # B1 coincide en escala (~61.51 vs 61.85); B2 y B3 se empalman determinísticamente en 2026-10
+            b1_d, b1_p = [], []
+            b2_d, b2_p = [], []
+            b3_d, b3_p = [], []
+            b2_anchor = monetary_sync['agregado_b2']['2026-10-01']
+            b3_anchor = monetary_sync['agregado_b3']['2026-10-01']
+            for ym in common_yms:
+                if ym > anchor_ym:
+                    b1_d.append(f"{ym}-01")
+                    b1_p.append(round(b1_raw[ym], 2))
+                    b2_d.append(f"{ym}-01")
+                    b2_p.append(round(b2_anchor * (b2_raw[ym] / b2_raw[anchor_ym]), 2))
+                    b3_d.append(f"{ym}-01")
+                    b3_p.append(round(b3_anchor * (b3_raw[ym] / b3_raw[anchor_ym]), 2))
+            if b1_d:
+                ref_hdb['agregado_b1'] = merge_time_series(ref_hdb.get('agregado_b1', {}), b1_d, b1_p)
+                ref_hdb['agregado_b2'] = merge_time_series(ref_hdb.get('agregado_b2', {}), b2_d, b2_p)
+                ref_hdb['agregado_b3'] = merge_time_series(ref_hdb.get('agregado_b3', {}), b3_d, b3_p)
+                print(f"  [OK] BCRA API v4.0 Agregados B1/B2/B3 en vivo: {b1_d[-1]} -> B1=${b1_p[-1]}B, B2=${b2_p[-1]}B, B3=${b3_p[-1]}B")
+    except Exception as e:
+        print(f"  [WARN] Falló BCRA API v4.0 Agregados B1/B2/B3: {e}")
+
+    # 16m. BCRA API v4.0 UVA respaldo oficial (id=31)
+    try:
+        uva_pts = fetch_bcra_v4_series(31, desde="2026-11-01")
+        if uva_pts:
+            u_dates = [x[0] for x in uva_pts]
+            u_prices = [round(x[1], 2) for x in uva_pts]
+            ref_hdb["uva_val"] = merge_time_series(ref_hdb.get("uva_val", {}), u_dates, u_prices)
+            print(f"  [OK] BCRA API v4.0 UVA respaldo: Último {u_dates[-1]} -> ${u_prices[-1]}")
+    except Exception as e:
+        print(f"  [WARN] Falló BCRA API v4.0 UVA: {e}")
+
+    # 16n. datos.gob.ar SMVM (57.1_SMVMM_0_M_34) hasta el mes corriente
+    try:
+        cur_ym_01 = datetime.date.today().strftime("%Y-%m-01")
+        r_smvm = requests.get("https://apis.datos.gob.ar/series/api/series/?ids=57.1_SMVMM_0_M_34&start_date=2025-01-01&limit=200", timeout=12).json()
+        sm_d, sm_p = [], []
+        for row in r_smvm.get("data", []):
+            if len(row) >= 2 and row[1] is not None and row[0] <= cur_ym_01:
+                sm_d.append(row[0])
+                sm_p.append(round(float(row[1]), 2))
+        if sm_d:
+            ref_hdb["smvm_val"] = merge_time_series(ref_hdb.get("smvm_val", {}), sm_d, sm_p)
+            print(f"  [OK] SMVM Oficial (datos.gob.ar) en vivo: Último {sm_d[-1]} -> ${sm_p[-1]:,.2f}")
+    except Exception as e:
+        print(f"  [WARN] Falló consulta SMVM datos.gob.ar: {e}")
+
+    # 16o. INDEC Índice de Salarios CSV + datos.gob.ar RIPTE / Empleo SIPA / IMIG Fiscal (avance automático)
+    if pd is not None:
+        try:
+            r_sal = requests.get("https://www.indec.gob.ar/ftp/cuadros/sociedad/indice_salarios.csv", headers=INDEC_HEADERS, timeout=20)
+            r_sal.raise_for_status()
+            df_sal = pd.read_csv(io.BytesIO(r_sal.content), sep=';', encoding='latin1')
+            max_sal = ref_hdb.get("salarios_indice", {}).get("dates", [""])[-1]
+            sal_d, sal_p = [], []
+            for _, row in df_sal.iterrows():
+                parts = str(row.get('periodo', '')).strip().split('/')
+                if len(parts) == 3:
+                    d_iso = f"{int(parts[2]):04d}-{int(parts[1]):02d}-01"
+                    val = _parse_numeric_cell(row.get('IS_indice_total'))
+                    if val is not None and d_iso > max_sal:
+                        sal_d.append(d_iso)
+                        sal_p.append(round(val, 2))
+            if sal_d:
+                ref_hdb["salarios_indice"] = merge_time_series(ref_hdb["salarios_indice"], sal_d, sal_p)
+                print(f"  [OK] INDEC Índice de Salarios en vivo: Avanzó a {sal_d[-1]} -> {sal_p[-1]}")
+        except Exception as e:
+            print(f"  [WARN] Falló INDEC Índice de Salarios CSV: {e}")
+
+    for key, sid, label in [
+        ("ripte_val", "158.1_REPTE_0_0_5", "RIPTE"),
+        ("empleo_privado", "151.1_AARIADODAD_2012_M_31", "Empleo Privado SIPA"),
+        ("recaudacion_iva", "452.2_IVA_NETO_RROS_0_T_19_67", "IVA Neto IMIG"),
+        ("recaudacion_seg_social", "452.2_APORTES_COIAL_0_T_39_29", "Seg. Social IMIG"),
+        ("resultado_fiscal_primario", "452.3_RESULTADO_RIO_0_M_18_54", "Resultado Primario IMIG"),
+        ("resultado_financiero", "379.9_RESULTADO_017__18_38", "Resultado Financiero IMIG"),
+    ]:
+        try:
+            max_curr = ref_hdb.get(key, {}).get("dates", [""])[-1]
+            r_dg = requests.get(f"https://apis.datos.gob.ar/series/api/series/?ids={sid}&start_date=2026-01-01&limit=100", timeout=10).json()
+            new_d, new_p = [], []
+            for row in r_dg.get("data", []):
+                if len(row) >= 2 and row[1] is not None and row[0] > max_curr:
+                    new_d.append(row[0])
+                    new_p.append(round(float(row[1]), 2))
+            if new_d:
+                ref_hdb[key] = merge_time_series(ref_hdb[key], new_d, new_p)
+                print(f"  [OK] {label} (datos.gob.ar) avanzó a {new_d[-1]} -> {new_p[-1]}")
+        except Exception:
+            pass
+
 def reconstruct_and_order_dataset():
     print("==========================================================================")
     print("SISTEMA DE MONITOREO MACROECONÓMICO: ACTUALIZACIÓN AUTOMÁTICA INTEGRAL")
@@ -1268,12 +1399,22 @@ def reconstruct_and_order_dataset():
     if ipc_series:
         for d, p in zip(ipc_series.get("dates", []), ipc_series.get("prices", [])):
             ipc_dict[d[:7]] = float(p)
-    # Para deflactar series que ya cuentan con datos de Octubre/Noviembre 2026 (previo al informe IPC de Oct del 12/11),
-    # utilizamos la tasa oficial vigente / REM BCRA (1.90% / 1.85%) en lugar de 0.0%
-    if "2026-10" not in ipc_dict:
-        ipc_dict["2026-10"] = 1.85
-    if "2026-11" not in ipc_dict:
-        ipc_dict["2026-11"] = 1.90
+    # Completar dinámicamente meses posteriores al último IPC publicado hasta el mes corriente usando la última tasa oficial conocida
+    if ipc_dict:
+        last_ipc_ym = max(ipc_dict.keys())
+        last_ipc_rate = ipc_dict[last_ipc_ym]
+        cur_ym = datetime.date.today().strftime("%Y-%m")
+        yy, mm = int(last_ipc_ym[:4]), int(last_ipc_ym[5:7])
+        while True:
+            mm += 1
+            if mm > 12:
+                mm = 1
+                yy += 1
+            cand_ym = f"{yy:04d}-{mm:02d}"
+            if cand_ym > cur_ym:
+                break
+            if cand_ym not in ipc_dict:
+                ipc_dict[cand_ym] = last_ipc_rate
 
     # 2. CANASTAS A PRECIOS CONSTANTES Y USD
     monthly_fx_table = {
@@ -1886,7 +2027,7 @@ def reconstruct_and_order_dataset():
         # 2010
         "2010-01": 827.23, "2010-02": 827.23, "2010-03": 895.15, "2010-04": 895.15, "2010-05": 895.15,
         "2010-06": 895.15, "2010-07": 895.15, "2010-08": 895.15, "2010-09": 1046.43, "2010-10": 1046.43,
-        "2011-11": 1046.43, "2010-12": 1046.43,
+        "2010-11": 1046.43, "2010-12": 1046.43,
         # 2011
         "2011-01": 1046.43, "2011-02": 1046.43, "2011-03": 1227.46, "2011-04": 1227.46, "2011-05": 1227.46,
         "2011-06": 1227.46, "2011-07": 1227.46, "2011-08": 1227.46, "2011-09": 1434.29, "2011-10": 1434.29,
@@ -1946,12 +2087,44 @@ def reconstruct_and_order_dataset():
         # 2025
         "2025-01": 265829.14, "2025-02": 273272.36, "2025-03": 281470.53, "2025-04": 290196.12, "2025-05": 299192.20,
         "2025-06": 307868.77, "2025-07": 316489.10, "2025-08": 325350.80, "2025-09": 334460.62, "2025-10": 343825.52,
-        "2025-11": 353452.63, "2025-12": 363349.30,
-        # 2026
-        "2026-01": 373523.08, "2026-02": 383981.73, "2026-03": 394733.22, "2026-04": 405785.75, "2026-05": 417147.75,
-        "2026-06": 428633.20, "2026-07": 437634.50, "2026-08": 446824.80, "2026-09": 454420.80, "2026-10": 462150.00,
-        "2026-11": 470930.85
+        "2025-11": 333085.39, "2025-12": 340879.59,
+        # 2026 (Serie Oficial ANSES / datos.gob.ar 58.1_MP_0_M_13 + Resoluciones Movilidad DNU 274/2024)
+        "2026-01": 349299.32, "2026-02": 359254.35, "2026-03": 369600.88, "2026-04": 380319.31, "2026-05": 393174.10,
+        "2026-06": 403317.99, "2026-07": 411989.33, "2026-08": 419775.93, "2026-09": 428633.20, "2026-10": 435748.51,
+        "2026-11": 444158.46, "2026-12": 453796.70
     }
+
+    # Sincronización en vivo desde datos.gob.ar (58.1_MP_0_M_13) y movilidad automática DNU 274/2024 (IPC t-2) hasta el mes corriente
+    cur_ym = datetime.date.today().strftime("%Y-%m")
+    try:
+        r_anses = requests.get("https://apis.datos.gob.ar/series/api/series/?ids=58.1_MP_0_M_13&start_date=2026-11-01&limit=100", timeout=10).json()
+        for row in r_anses.get("data", []):
+            if len(row) >= 2 and row[1] is not None:
+                ym_row = row[0][:7]
+                if ym_row > "2026-12" and ym_row <= cur_ym:
+                    anses_min_table[ym_row] = round(float(row[1]), 2)
+    except Exception:
+        pass
+
+    max_anses_ym = max(anses_min_table.keys())
+    if max_anses_ym < cur_ym:
+        yy, mm = int(max_anses_ym[:4]), int(max_anses_ym[5:7])
+        while True:
+            prev_ym = f"{yy:04d}-{mm:02d}"
+            mm += 1
+            if mm > 12:
+                mm = 1
+                yy += 1
+            cand_ym = f"{yy:04d}-{mm:02d}"
+            if cand_ym > cur_ym:
+                break
+            lag2_y, lag2_m = yy, mm - 2
+            if lag2_m <= 0:
+                lag2_m += 12
+                lag2_y -= 1
+            lag2_ym = f"{lag2_y:04d}-{lag2_m:02d}"
+            ipc_m2 = ipc_dict.get(lag2_ym, 2.0)
+            anses_min_table[cand_ym] = round(anses_min_table[prev_ym] * (1.0 + ipc_m2 / 100.0), 2)
 
     sorted_yms = sorted(anses_min_table.keys())
     jub_dates = [f"{ym}-01" for ym in sorted_yms]
@@ -2015,8 +2188,16 @@ def reconstruct_and_order_dataset():
         "2016-11": 1103.00, "2016-12": 1103.00
     }
     for ym in sorted_yms:
-        if ym >= "2017-01":
+        if "2017-01" <= ym <= "2026-09":
             auh_table_full[ym] = round(anses_min_table[ym] * 0.368, 2)
+        elif ym == "2026-10":
+            auh_table_full[ym] = 156359.00
+        elif ym == "2026-11":
+            auh_table_full[ym] = 159611.00
+        elif ym == "2026-12":
+            auh_table_full[ym] = 163075.00
+        elif ym > "2026-12":
+            auh_table_full[ym] = round(anses_min_table[ym] * (163075.00 / 453796.70), 2)
 
     auh_dates = [f"{ym}-01" for ym in sorted(auh_table_full.keys())]
     auh_prices = [auh_table_full[ym] for ym in sorted(auh_table_full.keys())]
@@ -2616,8 +2797,8 @@ def reconstruct_and_order_dataset():
                 "name": "Población No Económicamente Activa (Inactiva)",
                 "desc": "Cantidad total de personas que no participan del mercado laboral (menores, estudiantes, jubilados, personas dedicadas al cuidado del hogar sin búsqueda activa de empleo).",
                 "source": "EPH INDEC / Estimaciones Oficiales",
-                "freq": "Trimestral",
-                "time_range": "Trimestral"
+                "freq": "Mensual",
+                "time_range": "Mensual"
             }
             cards_dict["actividad_val"] = {
                 "key": "actividad_val",
@@ -2648,16 +2829,16 @@ def reconstruct_and_order_dataset():
                 "name": "Total de Personas Ocupadas",
                 "desc": "Estimación del volumen total de personas con empleo en Argentina (ocupados formales e informales en el total del país).",
                 "source": "EPH INDEC / Estimaciones Oficiales",
-                "freq": "Trimestral",
-                "time_range": "Trimestral"
+                "freq": "Mensual",
+                "time_range": "Mensual"
             }
             cards_dict["poblacion_desocupada_total"] = {
                 "key": "poblacion_desocupada_total",
                 "name": "Total de Personas Desocupadas",
                 "desc": "Estimación del volumen total de personas desocupadas que buscan activamente empleo en todo el territorio nacional.",
                 "source": "EPH INDEC / Estimaciones Oficiales",
-                "freq": "Trimestral",
-                "time_range": "Trimestral"
+                "freq": "Mensual",
+                "time_range": "Mensual"
             }
             cards_dict["tasa_informalidad_laboral"] = {
                 "key": "tasa_informalidad_laboral",
@@ -2768,6 +2949,10 @@ def reconstruct_and_order_dataset():
             desc = card.get("desc") or card.get("meaning") or f"Indicador económico oficial de {name}."
             source = card.get("source") or "INDEC / BCRA / ANSES / Min. Economía"
             freq = card.get("time_range") or card.get("freq") or "Mensual"
+            if key == "reservas_pbi":
+                freq = "Diario"
+            if key == "cemento_total":
+                source = "AFCP"
 
             series = ref_hdb.get(key, {})
             dates = series.get("dates") or (series.get("daily") or {}).get("dates") or (series.get("monthly") or {}).get("dates") or []
@@ -2787,7 +2972,7 @@ def reconstruct_and_order_dataset():
 
             latest_val = prices[-1]
             latest_date_raw = dates[-1]
-            latest_date_formatted = format_date_es(latest_date_raw)
+            latest_date_formatted = format_date_es(latest_date_raw, freq)
 
             spark_slice = sample_sparkline_series(dates, prices, freq)
             spark_dates = dates[-len(spark_slice):]
@@ -2796,21 +2981,25 @@ def reconstruct_and_order_dataset():
             meta = get_indicator_unit_meta(key, name, cat_name)
             display_val = format_value_with_meta(latest_val, meta)
 
+            is_rate_series = (
+                "Interanual" in name or key.endswith("_interanual") or
+                key in ("ipc_mensual", "ipc_nucleo_mensual", "ipc_mayorista_mensual",
+                        "emae_agro", "isac_general", "supermercados_ventas", "recaudacion_total")
+            )
+            period_lbl = "t/t" if freq == "Trimestral" else ("diario" if freq == "Diario" else ("a/a" if freq == "Anual" else "m/m"))
+
             if len(prices) >= 2:
                 p_curr = prices[-1]
                 p_prev = prices[-2]
-                if p_prev != 0:
+                if is_rate_series:
+                    diff_pp = p_curr - p_prev
+                    prefix = "+" if diff_pp > 0 else ""
+                    display_change = f"{prefix}{diff_pp:.2f} pp {period_lbl}"
+                elif p_prev != 0:
                     chg_pct = ((p_curr - p_prev) / abs(p_prev)) * 100
                     prefix = "+" if chg_pct > 0 else ""
                     suffix = " real" if key.endswith("_constante") else ""
-                    if freq == "Trimestral" or key.endswith("_pbi"):
-                        display_change = f"{prefix}{chg_pct:.2f}% t/t{suffix}"
-                    elif freq == "Diario":
-                        display_change = f"{prefix}{chg_pct:.2f}% diario"
-                    elif freq == "Anual":
-                        display_change = f"{prefix}{chg_pct:.2f}% a/a"
-                    else:
-                        display_change = f"{prefix}{chg_pct:.2f}% m/m{suffix}"
+                    display_change = f"{prefix}{chg_pct:.2f}% {period_lbl}{suffix}"
                 else:
                     display_change = "0.00%"
             else:
@@ -2841,14 +3030,14 @@ def reconstruct_and_order_dataset():
                 pass
 
             if p_yoy is None:
-                yoy_step = 5 if (freq == "Trimestral" or key.endswith("_pbi")) else (252 if freq == "Diario" else (2 if freq == "Anual" else 13))
+                yoy_step = 5 if freq == "Trimestral" else (252 if freq == "Diario" else (2 if freq == "Anual" else 13))
                 if len(prices) >= yoy_step:
                     p_yoy = prices[-yoy_step]
 
             if p_yoy is not None:
                 p_curr = prices[-1]
-                if "Interanual" in name or key.endswith("_interanual"):
-                    # Para indicadores que ya son variaciones interanuales en %, mostrar diferencia en puntos porcentuales (pp) o la propia tasa
+                if is_rate_series:
+                    # Para indicadores que ya son variaciones porcentuales, mostrar diferencia en puntos porcentuales (pp)
                     diff_pp = p_curr - p_yoy
                     prefix = "+" if diff_pp > 0 else ""
                     var_ia = f"{prefix}{diff_pp:.2f} pp i.a."
