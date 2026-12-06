@@ -1,0 +1,61 @@
+name: Actualización y Auditoría Semanal Completa
+
+on:
+  schedule:
+    # Todos los lunes a las 09:00 ART (12:00 UTC)
+    - cron: '0 12 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: tablero-update
+  cancel-in-progress: false
+
+jobs:
+  weekly-audit-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repositorio
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 1
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar Dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Barrido Completo de Fuentes Oficiales
+        run: |
+          python actualizar_datos.py
+
+      - name: Compilación del Tablero Web
+        run: |
+          python build_html.py
+
+      - name: Auditoría Integral de los 155 Indicadores
+        run: |
+          python auditar_tablero.py
+
+      - name: Commit y Publicación Automática
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add master_dataset.json index.html
+          if git diff --staged --quiet; then
+            echo "Auditoría semanal completada: todos los indicadores ya estaban al día."
+          else
+            git commit -m "Weekly-audit: Actualización semanal oficial de indicadores $(date -u +'%Y-%m-%d %H:%M:%S UTC') [skip ci]"
+            git pull --rebase --autostash origin main || true
+            git push
+          fi
