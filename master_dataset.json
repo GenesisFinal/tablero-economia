@@ -2,7 +2,7 @@
   "metadata": {
     "title": "Tablero de Indicadores Económicos",
     "version": "3.5.0",
-    "last_updated": "2026-12-08 01:26:06",
+    "last_updated": "2026-12-08 21:10:04",
     "total_categories": 12,
     "total_indicators": 155
   },
@@ -910,34 +910,34 @@
           "unit_suffix": "",
           "unit_badge": "En Pesos ($)",
           "decimals": 0,
-          "latest_date_raw": "2026-12-08",
-          "latest_date": "8 Dic 2026",
+          "latest_date_raw": "2026-12-09",
+          "latest_date": "9 Dic 2026",
           "range_min": 14.05,
           "range_max": 2229.3,
-          "total_points": 3905,
+          "total_points": 3906,
           "sparkline": [
-            1897.5,
+            1899.62,
             1914.5,
-            1940.27,
+            1942.44,
             1958.09,
-            1974.37,
-            1990.78,
-            2002.93,
-            2019.65,
+            1976.0,
+            1992.43,
+            2007.1,
+            2021.05,
             2029.47,
-            2046.77,
+            2048.02,
             2059.24,
-            2071.78,
-            2085.06,
-            2096.27,
-            2113.2,
+            2073.04,
+            2086.45,
+            2100.49,
+            2114.62,
             2125.3,
-            2138.48,
+            2139.68,
             2150.53,
-            2163.03,
-            2176.21,
+            2164.35,
+            2177.53,
             2185.48,
-            2203.58,
+            2205.17,
             2218.01,
             2229.3
           ],
@@ -1055,10 +1055,10 @@
           "desc": "Valor dolarizado por el Dólar MEP implícito de la fecha para aislar el efecto inflacionario.",
           "source": "INDEC / BCRA / Dólar MEP",
           "freq": "Mensual",
-          "value": 39496203447.03,
-          "display_value": "USD 39.496",
-          "display_change": "+0.83% m/m",
-          "var_ia": "-4.27% i.a.",
+          "value": 39413073546.21,
+          "display_value": "USD 39.413",
+          "display_change": "+0.62% m/m",
+          "var_ia": "-4.47% i.a.",
           "unit_type": "currency_usd_millions",
           "unit_prefix": "USD ",
           "unit_suffix": "",
@@ -1093,7 +1093,7 @@
             39306358381.5,
             39269841269.84,
             39172032011.55,
-            39496203447.03
+            39413073546.21
           ],
           "ratio_badge": ""
         },
@@ -1202,10 +1202,10 @@
           "desc": "Valor dolarizado por el Dólar MEP implícito de la fecha para aislar el efecto inflacionario.",
           "source": "INDEC / BCRA / Dólar MEP",
           "freq": "Mensual",
-          "value": 40165119922.86,
-          "display_value": "USD 40.165",
-          "display_change": "+4.66% m/m",
-          "var_ia": "-8.76% i.a.",
+          "value": 40080582115.58,
+          "display_value": "USD 40.081",
+          "display_change": "+4.44% m/m",
+          "var_ia": "-8.95% i.a.",
           "unit_type": "currency_usd_millions",
           "unit_prefix": "USD ",
           "unit_suffix": "",
@@ -1240,7 +1240,7 @@
             38856775851.0,
             38825396825.4,
             38377760394.73,
-            40165119922.86
+            40080582115.58
           ],
           "ratio_badge": ""
         },
@@ -1349,10 +1349,10 @@
           "desc": "Valor dolarizado por el Dólar MEP implícito de la fecha para aislar el efecto inflacionario.",
           "source": "INDEC / BCRA / Dólar MEP",
           "freq": "Mensual",
-          "value": 43437387007.35,
-          "display_value": "USD 43.437",
-          "display_change": "+3.02% m/m",
-          "var_ia": "-1.96% i.a.",
+          "value": 43345961873.83,
+          "display_value": "USD 43.346",
+          "display_change": "+2.81% m/m",
+          "var_ia": "-2.17% i.a.",
           "unit_type": "currency_usd_millions",
           "unit_prefix": "USD ",
           "unit_suffix": "",
@@ -1387,7 +1387,7 @@
             42903018625.56,
             42920634920.63,
             42162584993.08,
-            43437387007.35
+            43345961873.83
           ],
           "ratio_badge": ""
         },
@@ -1496,10 +1496,10 @@
           "desc": "Valor dolarizado por el Dólar MEP implícito de la fecha para aislar el efecto inflacionario.",
           "source": "INDEC / BCRA / Dólar MEP",
           "freq": "Mensual",
-          "value": 29426298662.17,
-          "display_value": "USD 29.426",
-          "display_change": "+1.90% m/m",
-          "var_ia": "+2.86% i.a.",
+          "value": 29364363461.42,
+          "display_value": "USD 29.364",
+          "display_change": "+1.69% m/m",
+          "var_ia": "+2.64% i.a.",
           "unit_type": "currency_usd_millions",
           "unit_prefix": "USD ",
           "unit_suffix": "",
@@ -1534,7 +1534,7 @@
             30443159922.93,
             30253968253.97,
             28876587038.93,
-            29426298662.17
+            29364363461.42
           ],
           "ratio_badge": ""
         },
@@ -1643,10 +1643,10 @@
           "desc": "Valor dolarizado por el Dólar MEP implícito de la fecha para aislar el efecto inflacionario.",
           "source": "INDEC / BCRA / Dólar MEP",
           "freq": "Mensual",
-          "value": 18319874653.49,
-          "display_value": "USD 18.320",
-          "display_change": "+1.72% m/m",
-          "var_ia": "+2.45% i.a.",
+          "value": 18281315773.65,
+          "display_value": "USD 18.281",
+          "display_change": "+1.51% m/m",
+          "var_ia": "+2.23% i.a.",
           "unit_type": "currency_usd_millions",
           "unit_prefix": "USD ",
           "unit_suffix": "",
@@ -1681,7 +1681,7 @@
             20616570327.55,
             20698412698.41,
             18009507190.57,
-            18319874653.49
+            18281315773.65
           ],
           "ratio_badge": ""
         }
@@ -3185,7 +3185,7 @@
           "freq": "Diario",
           "value": 951.0,
           "display_value": "951 bps",
-          "display_change": "+3.03% diario",
+          "display_change": "0.00% diario",
           "var_ia": "+50.24% i.a.",
           "unit_type": "bps",
           "unit_prefix": "",
@@ -3484,10 +3484,10 @@
           "desc": "Monto del Salario Mínimo Vital y Móvil expresado en dólares estadounidenses al tipo de cambio MEP del día.",
           "source": "Secretaría de Trabajo / MEP",
           "freq": "Mensual",
-          "value": 244.91,
-          "display_value": "USD 244,91",
-          "display_change": "+2.06% m/m",
-          "var_ia": "+9.83% i.a.",
+          "value": 244.39,
+          "display_value": "USD 244,39",
+          "display_change": "+1.84% m/m",
+          "var_ia": "+9.60% i.a.",
           "unit_type": "currency_usd",
           "unit_prefix": "USD ",
           "unit_suffix": "",
@@ -3522,7 +3522,7 @@
             247.27,
             248.38,
             239.97,
-            244.91
+            244.39
           ],
           "ratio_badge": ""
         },
@@ -5164,10 +5164,10 @@
           "desc": "Haber mínimo jubilatorio nacional expresado en dólares estadounidenses al tipo de cambio MEP del día.",
           "source": "ANSES / MEP",
           "freq": "Mensual",
-          "value": 273.47,
-          "display_value": "USD 273,47",
-          "display_change": "+2.32% m/m",
-          "var_ia": "+20.46% i.a.",
+          "value": 272.89,
+          "display_value": "USD 272,89",
+          "display_change": "+2.11% m/m",
+          "var_ia": "+20.20% i.a.",
           "unit_type": "currency_usd",
           "unit_prefix": "USD ",
           "unit_suffix": "",
@@ -5202,7 +5202,7 @@
             275.29,
             276.67,
             267.26,
-            273.47
+            272.89
           ],
           "ratio_badge": ""
         },
@@ -5311,10 +5311,10 @@
           "desc": "Monto del haber mínimo más bono extraordinario expresado en dólares MEP.",
           "source": "ANSES / BCRA",
           "freq": "Mensual",
-          "value": 315.65,
-          "display_value": "USD 315,65",
-          "display_change": "+2.03% m/m",
-          "var_ia": "+15.35% i.a.",
+          "value": 314.99,
+          "display_value": "USD 314,99",
+          "display_change": "+1.81% m/m",
+          "var_ia": "+15.11% i.a.",
           "unit_type": "currency_usd",
           "unit_prefix": "USD ",
           "unit_suffix": "",
@@ -5349,7 +5349,7 @@
             320.25,
             321.11,
             309.38,
-            315.65
+            314.99
           ],
           "ratio_badge": ""
         },
@@ -5458,10 +5458,10 @@
           "desc": "Monto mensual de la PUAM expresado en dólares MEP.",
           "source": "ANSES / BCRA",
           "freq": "Mensual",
-          "value": 218.78,
-          "display_value": "USD 218,78",
-          "display_change": "+2.32% m/m",
-          "var_ia": "+20.46% i.a.",
+          "value": 218.32,
+          "display_value": "USD 218,32",
+          "display_change": "+2.11% m/m",
+          "var_ia": "+20.21% i.a.",
           "unit_type": "currency_usd",
           "unit_prefix": "USD ",
           "unit_suffix": "",
@@ -5496,7 +5496,7 @@
             220.24,
             221.33,
             213.81,
-            218.78
+            218.32
           ],
           "ratio_badge": ""
         },
@@ -5605,10 +5605,10 @@
           "desc": "Monto de la AUH expresado en dólares MEP.",
           "source": "ANSES / BCRA",
           "freq": "Mensual",
-          "value": 98.27,
-          "display_value": "USD 98,27",
-          "display_change": "+2.32% m/m",
-          "var_ia": "+17.62% i.a.",
+          "value": 98.07,
+          "display_value": "USD 98,07",
+          "display_change": "+2.11% m/m",
+          "var_ia": "+17.38% i.a.",
           "unit_type": "currency_usd",
           "unit_prefix": "USD ",
           "unit_suffix": "",
@@ -5643,7 +5643,7 @@
             101.31,
             99.28,
             96.04,
-            98.27
+            98.07
           ],
           "ratio_badge": ""
         },
@@ -5752,10 +5752,10 @@
           "desc": "Haber máximo jubilatorio nacional expresado en dólares estadounidenses al tipo de cambio MEP del día.",
           "source": "ANSES / MEP",
           "freq": "Mensual",
-          "value": 1840.13,
-          "display_value": "USD 1.840,13",
-          "display_change": "+2.32% m/m",
-          "var_ia": "+20.46% i.a.",
+          "value": 1836.25,
+          "display_value": "USD 1.836,25",
+          "display_change": "+2.11% m/m",
+          "var_ia": "+20.20% i.a.",
           "unit_type": "currency_usd",
           "unit_prefix": "USD ",
           "unit_suffix": "",
@@ -5790,7 +5790,7 @@
             1852.4,
             1861.63,
             1798.34,
-            1840.13
+            1836.25
           ],
           "ratio_badge": ""
         },
@@ -5899,10 +5899,10 @@
           "desc": "Haber promedio jubilatorio nacional (SIPA) expresado en dólares estadounidenses al tipo de cambio MEP del día.",
           "source": "ANSES / MEP",
           "freq": "Mensual",
-          "value": 328.16,
-          "display_value": "USD 328,16",
-          "display_change": "+2.32% m/m",
-          "var_ia": "+20.46% i.a.",
+          "value": 327.47,
+          "display_value": "USD 327,47",
+          "display_change": "+2.11% m/m",
+          "var_ia": "+20.20% i.a.",
           "unit_type": "currency_usd",
           "unit_prefix": "USD ",
           "unit_suffix": "",
@@ -5937,7 +5937,7 @@
             330.35,
             332.0,
             320.71,
-            328.16
+            327.47
           ],
           "ratio_badge": ""
         },
@@ -19682,7 +19682,8 @@
         "2026-12-05",
         "2026-12-06",
         "2026-12-07",
-        "2026-12-08"
+        "2026-12-08",
+        "2026-12-09"
       ],
       "prices": [
         14.05,
@@ -23589,6 +23590,7 @@
         2229.3,
         2229.3,
         2229.3,
+        2229.3,
         2229.3
       ]
     },
@@ -24555,7 +24557,7 @@
         39306358381.5,
         39269841269.84,
         39172032011.55,
-        39496203447.03
+        39413073546.21
       ]
     },
     "agregado_b2": {
@@ -25521,7 +25523,7 @@
         38856775851.0,
         38825396825.4,
         38377760394.73,
-        40165119922.86
+        40080582115.58
       ]
     },
     "agregado_b3": {
@@ -26487,7 +26489,7 @@
         42903018625.56,
         42920634920.63,
         42162584993.08,
-        43437387007.35
+        43345961873.83
       ]
     },
     "base_monetaria": {
@@ -27453,7 +27455,7 @@
         30443159922.93,
         30253968253.97,
         28876587038.93,
-        29426298662.17
+        29364363461.42
       ]
     },
     "billetes_circulacion": {
@@ -28455,7 +28457,7 @@
         20616570327.55,
         20698412698.41,
         18009507190.57,
-        18319874653.49
+        18281315773.65
       ]
     },
     "recaudacion_iva": {
@@ -59250,7 +59252,7 @@
         996.0,
         984.0,
         923.0,
-        923.0,
+        951.0,
         951.0
       ]
     },
@@ -61135,7 +61137,7 @@
         247.27,
         248.38,
         239.97,
-        244.91
+        244.39
       ]
     },
     "salarios_indice": {
@@ -71075,7 +71077,7 @@
         275.29,
         276.67,
         267.26,
-        273.47
+        272.89
       ]
     },
     "jubilacion_minima_bono": {
@@ -72821,7 +72823,7 @@
         320.25,
         321.11,
         309.38,
-        315.65
+        314.99
       ]
     },
     "puam_val": {
@@ -73601,7 +73603,7 @@
         220.24,
         221.33,
         213.81,
-        218.78
+        218.32
       ]
     },
     "auh_val": {
@@ -74855,7 +74857,7 @@
         101.31,
         99.28,
         96.04,
-        98.27
+        98.07
       ]
     },
     "jubilacion_maxima": {
@@ -76601,7 +76603,7 @@
         1852.4,
         1861.63,
         1798.34,
-        1840.13
+        1836.25
       ]
     },
     "jubilacion_promedio": {
@@ -78347,7 +78349,7 @@
         330.35,
         332.0,
         320.71,
-        328.16
+        327.47
       ]
     },
     "cobertura_cbt_jub_min": {
@@ -88970,7 +88972,6 @@
     },
     "uva_val": {
       "dates": [
-        "2026-11-15",
         "2026-11-16",
         "2026-11-17",
         "2026-11-18",
@@ -88993,31 +88994,32 @@
         "2026-12-05",
         "2026-12-06",
         "2026-12-07",
-        "2026-12-08"
+        "2026-12-08",
+        "2026-12-09"
       ],
       "prices": [
-        1897.5,
+        1899.62,
         1914.5,
-        1940.27,
+        1942.44,
         1958.09,
-        1974.37,
-        1990.78,
-        2002.93,
-        2019.65,
+        1976.0,
+        1992.43,
+        2007.1,
+        2021.05,
         2029.47,
-        2046.77,
+        2048.02,
         2059.24,
-        2071.78,
-        2085.06,
-        2096.27,
-        2113.2,
+        2073.04,
+        2086.45,
+        2100.49,
+        2114.62,
         2125.3,
-        2138.48,
+        2139.68,
         2150.53,
-        2163.03,
-        2176.21,
+        2164.35,
+        2177.53,
         2185.48,
-        2203.58,
+        2205.17,
         2218.01,
         2229.3
       ]
@@ -89181,7 +89183,7 @@
         39306358381.5,
         39269841269.84,
         39172032011.55,
-        39496203447.03
+        39413073546.21
       ]
     },
     "agregado_b2": {
@@ -89343,7 +89345,7 @@
         38856775851.0,
         38825396825.4,
         38377760394.73,
-        40165119922.86
+        40080582115.58
       ]
     },
     "agregado_b3": {
@@ -89505,7 +89507,7 @@
         42903018625.56,
         42920634920.63,
         42162584993.08,
-        43437387007.35
+        43345961873.83
       ]
     },
     "base_monetaria": {
@@ -89667,7 +89669,7 @@
         30443159922.93,
         30253968253.97,
         28876587038.93,
-        29426298662.17
+        29364363461.42
       ]
     },
     "billetes_circulacion": {
@@ -89829,7 +89831,7 @@
         20616570327.55,
         20698412698.41,
         18009507190.57,
-        18319874653.49
+        18281315773.65
       ]
     },
     "recaudacion_iva": {
@@ -91827,7 +91829,7 @@
         247.27,
         248.38,
         239.97,
-        244.91
+        244.39
       ]
     },
     "salarios_indice": {
@@ -93663,7 +93665,7 @@
         275.29,
         276.67,
         267.26,
-        273.47
+        272.89
       ]
     },
     "jubilacion_minima_bono": {
@@ -93825,7 +93827,7 @@
         320.25,
         321.11,
         309.38,
-        315.65
+        314.99
       ]
     },
     "puam_val": {
@@ -93987,7 +93989,7 @@
         220.24,
         221.33,
         213.81,
-        218.78
+        218.32
       ]
     },
     "auh_val": {
@@ -94149,7 +94151,7 @@
         101.31,
         99.28,
         96.04,
-        98.27
+        98.07
       ]
     },
     "jubilacion_maxima": {
@@ -94311,7 +94313,7 @@
         1852.4,
         1861.63,
         1798.34,
-        1840.13
+        1836.25
       ]
     },
     "jubilacion_promedio": {
@@ -94473,7 +94475,7 @@
         330.35,
         332.0,
         320.71,
-        328.16
+        327.47
       ]
     },
     "cobertura_cbt_jub_min": {
