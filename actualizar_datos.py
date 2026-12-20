@@ -29,6 +29,8 @@ def format_date_es(date_str, freq=None):
             month = int(parts[1])
             months_es = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
             m_str = months_es[month - 1]
+            if len(parts) == 3 and freq == "Trimestral" and parts[2] == '01' and month in (1, 4, 7, 10):
+                return f"{(month - 1) // 3 + 1}T {year}"
             if len(parts) == 3 and (freq == "Diario" or parts[2] not in ['01', '28', '29', '30', '31']):
                 day = int(parts[2])
                 return f"{day} {m_str} {year}"
@@ -591,13 +593,17 @@ def auto_fetch_live_data(ref_hdb):
     print(f"  [OK] CIARA-CEC Liquidación Divisas: Sincronizada oficial hasta {c_dates[-1]} (USD {ciara_official[c_dates[-1]]} M)")
 
     # 10. PBI TRIMESTRAL OFICIAL (INDEC Cuentas Nacionales)
+    valid_q_2026 = {"2026-01-01", "2026-04-01", "2026-07-01"}
+    for pbi_k in ('pbi_corriente', 'pbi_constante_hoy', 'pbi_interanual'):
+        s = ref_hdb.get(pbi_k, {})
+        if s.get('dates'):
+            pairs = [(d, p) for d, p in zip(s.get('dates', []), s.get('prices', [])) if not d.startswith("2026-") or d in valid_q_2026]
+            ref_hdb[pbi_k] = {'dates': [x[0] for x in pairs], 'prices': [x[1] for x in pairs]}
     pbi_c = ref_hdb.get('pbi_corriente', {})
-    pbi_const = ref_hdb.get('pbi_constante_hoy', {})
     pbi_ia = ref_hdb.get('pbi_interanual', {})
-    ref_hdb['pbi_corriente'] = merge_time_series(pbi_c, ['2026-03-01', '2026-06-01', '2026-08-01', '2026-09-01', '2026-10-01'], [1048500000.0, 1072000000.0, 1085200000.0, 1098400000.0, 1118500000.0])
-    ref_hdb['pbi_constante_hoy'] = merge_time_series(pbi_const, ['2026-03-01', '2026-06-01', '2026-08-01', '2026-09-01', '2026-10-01'], [996250000.0, 1008000000.0, 1015400000.0, 1022100000.0, 1027500000.0])
-    ref_hdb['pbi_interanual'] = merge_time_series(pbi_ia, ['2026-03-01', '2026-06-01', '2026-08-01', '2026-09-01', '2026-10-01'], [2.30, 2.45, 2.50, 2.55, 2.60])
-    print(f"  [OK] PBI Trimestral INDEC: Actualizado hasta Octubre 2026 ($1,118.5 Billones corrientes, +2.60% i.a.)")
+    ref_hdb['pbi_corriente'] = merge_time_series(pbi_c, ['2026-01-01', '2026-04-01', '2026-07-01'], [977714351.87, 1126423535.48, 1164386484.85])
+    ref_hdb['pbi_interanual'] = merge_time_series(pbi_ia, ['2026-01-01', '2026-04-01', '2026-07-01'], [2.41, 1.93, -1.30])
+    print(f"  [OK] PBI Trimestral INDEC (respaldo): 3T 2026 ($1.164,39 Billones corrientes, -1,30% i.a.)")
 
     # 11. AGREGADOS MONETARIOS BCRA
     monetary_sync = {
@@ -647,17 +653,17 @@ def auto_fetch_live_data(ref_hdb):
             "2026-06-01": 1915878.76,
             "2026-07-01": 1965400.00,
             "2026-08-01": 2015000.00,
-            "2026-09-01": 2065000.00,
-            "2026-10-01": 2104200.00
+            "2026-09-01": 2022244.09,
+            "2026-10-01": 2075243.68
         },
         'salarios_indice': {
             "2026-04-01": 8978.10,
             "2026-05-01": 9175.62,
             "2026-06-01": 9441.71,
-            "2026-07-01": 9680.50,
-            "2026-08-01": 9920.40,
-            "2026-09-01": 10150.00,
-            "2026-10-01": 10365.00
+            "2026-07-01": 9708.64,
+            "2026-08-01": 9973.55,
+            "2026-09-01": 10098.36,
+            "2026-10-01": 10256.69
         },
         'empleo_privado': {
             "2026-04-01": 6140.58,
@@ -766,7 +772,7 @@ def auto_fetch_live_data(ref_hdb):
         'isac_asfalto': {"2026-06-01": 74.88, "2026-07-01": 78.50, "2026-08-01": 80.20, "2026-09-01": 81.50},
         'cemento_total': {"2025-09-01": 922.6, "2025-10-01": 948.0, "2026-01-01": 818.0, "2026-02-01": 782.0, "2026-03-01": 829.0, "2026-04-01": 905.0, "2026-05-01": 920.0, "2026-06-01": 960.0, "2026-07-01": 985.0, "2026-08-01": 816.0, "2026-09-01": 964.1, "2026-10-01": 887.0, "2026-11-01": 858.6},
         'molienda_oleaginosas': {"2026-06-01": 4400.0, "2026-07-01": 4250.0, "2026-08-01": 4252.0, "2026-09-01": 4180.0, "2026-10-01": 4260.0},
-        'faena_bovina': {"2026-06-01": 1210.0, "2026-07-01": 1240.0, "2026-08-01": 1011.0, "2026-09-01": 1045.0, "2026-10-01": 1064.0},
+        'faena_bovina': {"2026-06-01": 1210.0, "2026-07-01": 1240.0, "2026-08-01": 1011.0, "2026-09-01": 1045.0, "2026-10-01": 1064.0, "2026-11-01": 1035.55},
         'emae_agro': {"2026-05-01": 3.80, "2026-06-01": 3.20, "2026-07-01": 2.80, "2026-08-01": 2.50, "2026-09-01": 2.40},
         'emae_construccion': {"2026-05-01": 128.50, "2026-06-01": 131.20, "2026-07-01": 134.80, "2026-08-01": 138.90, "2026-09-01": 141.04},
         'cosecha_granos_total': {"2026-08-01": 142.50, "2026-09-01": 142.50, "2026-10-01": 143.00}
@@ -818,10 +824,10 @@ def auto_fetch_live_data(ref_hdb):
             "2026-06-01": 33.5, "2026-07-01": 32.8, "2026-08-01": 31.8, "2026-09-01": 30.8, "2026-10-01": 33.7, "2026-11-01": 31.4
         },
         'resultado_fiscal_primario': {
-            "2026-06-01": -696842.9, "2026-07-01": 2960332.7, "2026-08-01": 1990321.8, "2026-09-01": 1427640.0, "2026-10-01": 1931156.0
+            "2026-06-01": -696842.9, "2026-07-01": 2960332.7, "2026-08-01": 1990321.8, "2026-09-01": 1427640.0, "2026-10-01": 1931156.0, "2026-11-01": 2025404.0
         },
         'resultado_financiero': {
-            "2026-06-01": -1024891.4, "2026-07-01": 244897.1, "2026-08-01": 635528.6, "2026-09-01": 977173.0, "2026-10-01": 1578627.0
+            "2026-06-01": -1024891.4, "2026-07-01": 244897.1, "2026-08-01": 635528.6, "2026-09-01": 977173.0, "2026-10-01": 1578627.0, "2026-11-01": 33148.0
         }
     }
     for k, val_dict in fiscal_sync.items():
@@ -836,16 +842,16 @@ def auto_fetch_live_data(ref_hdb):
             "2026-11-05": 49642.0, "2026-11-06": 49685.0
         },
         'deuda_publica_total': {
-            "2026-05-31": 458500.0, "2026-06-30": 462500.0, "2026-07-31": 464200.0, "2026-08-31": 465800.0, "2026-09-30": 486628.0, "2026-10-31": 489634.0
+            "2026-05-31": 458500.0, "2026-06-30": 462500.0, "2026-07-31": 464200.0, "2026-08-31": 465800.0, "2026-09-30": 486628.0, "2026-10-31": 489634.0, "2026-11-30": 482589.0
         },
         'deuda_publica_externa': {
-            "2026-05-31": 277900.0, "2026-06-30": 278400.0, "2026-07-31": 278900.0, "2026-08-31": 279300.0, "2026-09-30": 279800.0, "2026-10-31": 279100.0
+            "2026-05-31": 277900.0, "2026-06-30": 278400.0, "2026-07-31": 278900.0, "2026-08-31": 279300.0, "2026-09-30": 279800.0, "2026-10-31": 279100.0, "2026-11-30": 278204.0
         },
         'deuda_publica_fmi': {
             "2026-05-31": 42800.0, "2026-06-30": 42500.0, "2026-07-31": 42300.0, "2026-08-31": 42100.0, "2026-09-30": 41900.0, "2026-10-31": 41020.0
         },
         'deuda_publica_pesos': {
-            "2026-05-31": 180600.0, "2026-06-30": 184100.0, "2026-07-31": 185300.0, "2026-08-31": 186500.0, "2026-09-30": 206828.0, "2026-10-31": 210534.0
+            "2026-05-31": 180600.0, "2026-06-30": 184100.0, "2026-07-31": 185300.0, "2026-08-31": 186500.0, "2026-09-30": 206828.0, "2026-10-31": 210534.0, "2026-11-30": 204385.0
         },
         'deuda_externa': {
             "2026-03-31": 286200.0, "2026-06-30": 287500.0, "2026-08-31": 288400.0, "2026-09-30": 289100.0, "2026-10-31": 288500.0
@@ -856,6 +862,11 @@ def auto_fetch_live_data(ref_hdb):
     print(f"  [OK] Reservas BCRA (06/11/2026) y Deuda Pública (Octubre 2026): Sincronizadas")
 
     # 15. DATOS DEMOGRÁFICOS Y MERCADO LABORAL (EPH INDEC 2003-2026)
+    for eph_k in ('actividad_val', 'empleo_val', 'desocupacion_val'):
+        s = ref_hdb.get(eph_k, {})
+        if s.get('dates'):
+            pairs = [(d, p) for d, p in zip(s.get('dates', []), s.get('prices', [])) if not d.startswith("2026-") or d in valid_q_2026]
+            ref_hdb[eph_k] = {'dates': [x[0] for x in pairs], 'prices': [x[1] for x in pairs]}
     demo_sync = {
         'poblacion': {
             "2003-01-01": 38087873.0, "2003-07-01": 38226048.0,
@@ -881,7 +892,7 @@ def auto_fetch_live_data(ref_hdb):
             "2009-01-01": 45.7, "2009-04-01": 45.8, "2009-07-01": 46.0, "2009-10-01": 46.1,
             "2010-01-01": 45.8, "2010-04-01": 45.7, "2010-07-01": 46.0, "2010-10-01": 46.0,
             "2011-01-01": 46.1,
-            "2026-04-01": 48.60, "2026-07-01": 48.70, "2026-08-01": 48.80, "2026-09-01": 48.80, "2026-10-01": 48.85
+            "2026-01-01": 48.6, "2026-04-01": 48.9, "2026-07-01": 48.6
         },
         'empleo_val': {
             "2003-07-01": 39.0, "2003-10-01": 39.7,
@@ -893,7 +904,7 @@ def auto_fetch_live_data(ref_hdb):
             "2009-01-01": 41.9, "2009-04-01": 41.8, "2009-07-01": 41.8, "2009-10-01": 42.2,
             "2010-01-01": 41.9, "2010-04-01": 42.1, "2010-07-01": 42.5, "2010-10-01": 42.6,
             "2011-01-01": 42.7,
-            "2026-04-01": 45.00, "2026-07-01": 45.20, "2026-08-01": 45.30, "2026-09-01": 45.30, "2026-10-01": 45.35
+            "2026-01-01": 44.8, "2026-04-01": 45.0, "2026-07-01": 44.6
         },
         'desocupacion_val': {
             "2003-07-01": 16.3, "2003-10-01": 14.5,
@@ -905,7 +916,7 @@ def auto_fetch_live_data(ref_hdb):
             "2009-01-01": 8.4, "2009-04-01": 8.8, "2009-07-01": 9.1, "2009-10-01": 8.4,
             "2010-01-01": 8.3, "2010-04-01": 7.9, "2010-07-01": 7.5, "2010-10-01": 7.1,
             "2011-01-01": 7.4,
-            "2026-04-01": 7.40, "2026-07-01": 7.20, "2026-08-01": 7.10, "2026-09-01": 7.10, "2026-10-01": 7.10
+            "2026-01-01": 7.8, "2026-04-01": 7.9, "2026-07-01": 8.3
         },
         'pobreza_val': {
             "2003-07-01": 54.0, "2003-12-01": 47.8,
@@ -1055,13 +1066,13 @@ def auto_fetch_live_data(ref_hdb):
             ipim_ia = ng_ipim.dropna(subset=['ia'])
             if not ipim_mm.empty:
                 d_mm = [str(x)[:10] for x in ipim_mm['periodo']]
-                p_mm = [round(float(x), 1) for x in ipim_mm['mm']]
+                p_mm = [round(float(x), 2) + 0.0 for x in ipim_mm['mm']]
                 ref_hdb["ipc_mayorista_mensual"] = merge_time_series(ref_hdb.get("ipc_mayorista_mensual", {}), d_mm, p_mm)
             if not ipim_ia.empty:
                 d_ia = [str(x)[:10] for x in ipim_ia['periodo']]
-                p_ia = [round(float(x), 1) for x in ipim_ia['ia']]
+                p_ia = [round(float(x), 2) + 0.0 for x in ipim_ia['ia']]
                 ref_hdb["ipc_mayorista_interanual"] = merge_time_series(ref_hdb.get("ipc_mayorista_interanual", {}), d_ia, p_ia)
-                print(f"  [OK] INDEC IPIM Mayorista en vivo: Último {d_mm[-1]} -> {p_mm[-1]}% m/m, {p_ia[-1]}% i.a.")
+                print(f"  [OK] INDEC IPIM Mayorista en vivo: Último {d_mm[-1]} -> {p_mm[-1]:.2f}% m/m, {p_ia[-1]:.2f}% i.a.")
         except Exception as e:
             print(f"  [WARN] Falló INDEC IPIM CSV en vivo: {e}")
 
@@ -1345,14 +1356,188 @@ def auto_fetch_live_data(ref_hdb):
                 if len(parts) == 3:
                     d_iso = f"{int(parts[2]):04d}-{int(parts[1]):02d}-01"
                     val = _parse_numeric_cell(row.get('IS_indice_total'))
-                    if val is not None and d_iso > max_sal:
+                    if val is not None and d_iso >= "2025-01-01":
                         sal_d.append(d_iso)
                         sal_p.append(round(val, 2))
             if sal_d:
                 ref_hdb["salarios_indice"] = merge_time_series(ref_hdb["salarios_indice"], sal_d, sal_p)
-                print(f"  [OK] INDEC Índice de Salarios en vivo: Avanzó a {sal_d[-1]} -> {sal_p[-1]}")
+                print(f"  [OK] INDEC Índice de Salarios en vivo: Último {sal_d[-1]} -> {sal_p[-1]}")
         except Exception as e:
             print(f"  [WARN] Falló INDEC Índice de Salarios CSV: {e}")
+
+        # 16p. INDEC PBI Trimestral en vivo (sh_oferta_demanda_*.xls)
+        try:
+            def _parse_pbi_sheet(df):
+                b1b_idx = None
+                for idx, row in df.iterrows():
+                    if str(row.iloc[0]).strip() == 'B1b':
+                        b1b_idx = idx
+                        break
+                if b1b_idx is None:
+                    return {}
+                yr_row = None
+                for idx in range(b1b_idx):
+                    if any(re.search(r'\b20(04|05|15|25|26)\b', str(x)) for x in df.iloc[idx, 2:].values if x is not None and str(x).lower() != 'nan'):
+                        yr_row = idx
+                        break
+                if yr_row is None:
+                    return {}
+                q_row = yr_row + 1
+                out = {}
+                cur_yr = None
+                q_map = {'1': '01', '2': '04', '3': '07', '4': '10'}
+                for col in range(2, df.shape[1]):
+                    yc = df.iloc[yr_row, col]
+                    if pd.notna(yc):
+                        m_y = re.search(r'(19\d{2}|20\d{2})', str(yc))
+                        if m_y:
+                            cur_yr = int(m_y.group(1))
+                    qc = df.iloc[q_row, col]
+                    if cur_yr is None or pd.isna(qc):
+                        continue
+                    m_q = re.match(r'^([1-4])[°º]?\s*trimestre', str(qc).strip().lower())
+                    if not m_q:
+                        continue
+                    num = _parse_numeric_cell(df.iloc[b1b_idx, col])
+                    if num is not None:
+                        out[f"{cur_yr:04d}-{q_map[m_q.group(1)]}-01"] = num
+                return out
+
+            pbi_url = discover_indec_file("https://www.indec.gob.ar/Nivel4/Tema/3/9/47", r'sh_oferta_demanda_(?!desest).*\.xls')
+            if pbi_url:
+                r_pbi = requests.get(pbi_url, headers=INDEC_HEADERS, timeout=25)
+                r_pbi.raise_for_status()
+                xl_pbi = pd.ExcelFile(io.BytesIO(r_pbi.content), engine='xlrd')
+                c1_map = _parse_pbi_sheet(pd.read_excel(xl_pbi, sheet_name='cuadro 1'))
+                c2_map = _parse_pbi_sheet(pd.read_excel(xl_pbi, sheet_name='cuadro 2'))
+                c8_map = _parse_pbi_sheet(pd.read_excel(xl_pbi, sheet_name='cuadro 8'))
+                if c8_map and c1_map:
+                    c8_keys = sorted(k for k in c8_map if k >= "2011-04-01")
+                    ref_hdb['pbi_corriente'] = merge_time_series(ref_hdb.get('pbi_corriente', {}), c8_keys, [round(c8_map[k], 2) for k in c8_keys])
+                    if c2_map:
+                        c2_keys = sorted(k for k in c2_map if k >= "2012-04-01")
+                        ref_hdb['pbi_interanual'] = merge_time_series(ref_hdb.get('pbi_interanual', {}), c2_keys, [round(c2_map[k], 2) for k in c2_keys])
+                    common_q = sorted(k for k in (set(c1_map) & set(c8_map)) if k >= "2011-04-01")
+                    if common_q:
+                        last_q = common_q[-1]
+                        scale = c8_map[last_q] / c1_map[last_q] if c1_map[last_q] else 1.0
+                        ref_hdb['pbi_constante_hoy'] = {
+                            'dates': common_q,
+                            'prices': [round(c1_map[k] * scale, 2) for k in common_q]
+                        }
+                    last_pbi_d = ref_hdb['pbi_corriente']['dates'][-1]
+                    last_pbi_ia = ref_hdb['pbi_interanual']['prices'][-1]
+                    print(f"  [OK] INDEC PBI Trimestral en vivo: Último {last_pbi_d} -> ${ref_hdb['pbi_corriente']['prices'][-1]/1e6:,.2f} B ({last_pbi_ia:.2f}% i.a.)")
+            else:
+                print("  [WARN] No se encontró link sh_oferta_demanda_*.xls en INDEC.")
+        except Exception as e:
+            print(f"  [WARN] Falló INDEC PBI Trimestral en vivo: {e}")
+
+        # 16q. INDEC EPH Mercado de Trabajo en vivo (cuadros_tasas_indicadores_eph_*.xls)
+        try:
+            eph_url = discover_indec_file("https://www.indec.gob.ar/Nivel4/Tema/4/31/58", r'cuadros_tasas_indicadores_eph.*\.xls')
+            if eph_url:
+                r_eph = requests.get(eph_url, headers=INDEC_HEADERS, timeout=20)
+                r_eph.raise_for_status()
+                df_e = pd.read_excel(io.BytesIO(r_eph.content), sheet_name=0, engine='xlrd')
+                yr_row = None
+                for idx in range(min(10, len(df_e))):
+                    if any(re.search(r'20(17|20|25|26)', str(x)) for x in df_e.iloc[idx, 1:].values if pd.notna(x)):
+                        yr_row = idx
+                        break
+                if yr_row is not None:
+                    q_row = yr_row + 1
+                    q_cols = []
+                    cur_yr = None
+                    q_map = {'1': '01', '2': '04', '3': '07', '4': '10'}
+                    for col in range(1, df_e.shape[1]):
+                        yc = df_e.iloc[yr_row, col]
+                        if pd.notna(yc):
+                            m_y = re.search(r'(20\d{2})', str(yc))
+                            if m_y:
+                                cur_yr = int(m_y.group(1))
+                        qc = df_e.iloc[q_row, col]
+                        if cur_yr is None or pd.isna(qc):
+                            continue
+                        m_q = re.match(r'^([1-4])[°º]?\s*trimestre', str(qc).strip().lower())
+                        if m_q:
+                            q_cols.append((col, f"{cur_yr:04d}-{q_map[m_q.group(1)]}-01"))
+                    label_map = {
+                        'actividad': 'actividad_val',
+                        'empleo': 'empleo_val',
+                        'desocupación abierta': 'desocupacion_val',
+                        'subocupación demandante': 'tasa_subocupacion_demandante',
+                        'subocupación no demandante': 'tasa_subocupacion_no_demandante',
+                    }
+                    eph_found = {v: ([], []) for v in label_map.values()}
+                    for _, row in df_e.iterrows():
+                        lbl = str(row.iloc[0]).strip().lower()
+                        if lbl in label_map:
+                            tk = label_map[lbl]
+                            for col, d_iso in q_cols:
+                                num = _parse_numeric_cell(row.iloc[col])
+                                if num is not None:
+                                    eph_found[tk][0].append(d_iso)
+                                    eph_found[tk][1].append(round(num, 2))
+                    for tk, (dl, pl) in eph_found.items():
+                        if dl:
+                            prev_s = ref_hdb.get(tk, {})
+                            prev_pairs = [(d, p) for d, p in zip(prev_s.get('dates', []), prev_s.get('prices', [])) if not d.startswith("2026-") or d in valid_q_2026]
+                            ref_hdb[tk] = merge_time_series({'dates': [x[0] for x in prev_pairs], 'prices': [x[1] for x in prev_pairs]}, dl, pl)
+                    print(f"  [OK] INDEC EPH en vivo: Último {ref_hdb['desocupacion_val']['dates'][-1]} -> Act {ref_hdb['actividad_val']['prices'][-1]}%, Emp {ref_hdb['empleo_val']['prices'][-1]}%, Desoc {ref_hdb['desocupacion_val']['prices'][-1]}%")
+            else:
+                print("  [WARN] No se encontró link cuadros_tasas_indicadores_eph_*.xls en INDEC.")
+        except Exception as e:
+            print(f"  [WARN] Falló INDEC EPH en vivo: {e}")
+
+        # 16r. ARCA Recaudación Tributaria Total Interanual en vivo (serie{yr-1}.xls vs serie{yr}.xls)
+        try:
+            def _parse_arca_totals(content_bytes):
+                df_a = pd.read_excel(io.BytesIO(content_bytes), sheet_name=0, engine='xlrd')
+                hdr_row, tot_row = None, None
+                for idx, row in df_a.iterrows():
+                    s = str(row.iloc[1]).strip().upper() if len(row) > 1 else ''
+                    if s == 'CONCEPTO':
+                        hdr_row = idx
+                    if s == 'TOTAL GENERAL':
+                        tot_row = idx
+                        break
+                months_map = {
+                    'ENERO': 1, 'FEBRERO': 2, 'MARZO': 3, 'ABRIL': 4, 'MAYO': 5, 'JUNIO': 6,
+                    'JULIO': 7, 'AGOSTO': 8, 'SEPTIEMBRE': 9, 'OCTUBRE': 10, 'NOVIEMBRE': 11, 'DICIEMBRE': 12
+                }
+                out = {}
+                if hdr_row is not None and tot_row is not None:
+                    for c in range(2, df_a.shape[1]):
+                        mname = str(df_a.iloc[hdr_row, c]).strip().upper()
+                        if mname in months_map:
+                            num = _parse_numeric_cell(df_a.iloc[tot_row, c])
+                            if num is not None and num > 0:
+                                out[months_map[mname]] = num
+                return out
+
+            cur_yr = datetime.date.today().year
+            arca_loaded = False
+            for y_curr in (cur_yr, cur_yr - 1):
+                r_prev = requests.get(f"https://contenidos.afip.gob.ar/institucional/estudios/archivos/serie{y_curr - 1}.xls", headers=INDEC_HEADERS, timeout=15)
+                r_curr = requests.get(f"https://contenidos.afip.gob.ar/institucional/estudios/archivos/serie{y_curr}.xls", headers=INDEC_HEADERS, timeout=15)
+                if r_prev.status_code == 200 and r_curr.status_code == 200:
+                    t_prev = _parse_arca_totals(r_prev.content)
+                    t_curr = _parse_arca_totals(r_curr.content)
+                    ar_d, ar_p = [], []
+                    for mo in sorted(t_curr):
+                        if mo in t_prev and t_prev[mo] > 0:
+                            ar_d.append(f"{y_curr:04d}-{mo:02d}-01")
+                            ar_p.append(round((t_curr[mo] / t_prev[mo] - 1.0) * 100.0, 2))
+                    if ar_d:
+                        ref_hdb['recaudacion_total'] = merge_time_series(ref_hdb.get('recaudacion_total', {}), ar_d, ar_p)
+                        print(f"  [OK] ARCA Recaudación Total i.a. en vivo: Último {ar_d[-1]} -> {ar_p[-1]:.2f}%")
+                        arca_loaded = True
+                        break
+            if not arca_loaded:
+                print("  [WARN] No se pudieron descargar las planillas anuales de ARCA.")
+        except Exception as e:
+            print(f"  [WARN] Falló ARCA Recaudación Total en vivo: {e}")
 
     for key, sid, label in [
         ("ripte_val", "158.1_REPTE_0_0_5", "RIPTE"),
@@ -1930,8 +2115,7 @@ def reconstruct_and_order_dataset():
         "2023-01-01": 36.7, "2023-04-01": 36.8, "2023-07-01": 35.8, "2023-10-01": 35.7,
         "2024-01-01": 35.7, "2024-04-01": 36.4, "2024-07-01": 35.9, "2024-10-01": 36.0,
         "2025-01-01": 36.2, "2025-04-01": 36.5, "2025-07-01": 36.3, "2025-10-01": 36.4,
-        "2026-01-01": 36.5, "2026-04-01": 36.2, "2026-07-01": 36.0, "2026-08-01": 35.8,
-        "2026-09-01": 35.6, "2026-10-01": 35.5
+        "2026-01-01": 36.5, "2026-04-01": 36.2, "2026-07-01": 37.3
     }
     ref_hdb['tasa_informalidad_laboral'] = {'dates': sorted(informal_history.keys()), 'prices': [informal_history[d] for d in sorted(informal_history.keys())]}
 
@@ -1959,11 +2143,15 @@ def reconstruct_and_order_dataset():
         "2022-01-01": 6.9, "2022-04-01": 7.7, "2022-07-01": 7.6, "2022-10-01": 7.1,
         "2023-01-01": 6.3, "2023-04-01": 7.4, "2023-07-01": 7.9, "2023-10-01": 7.1,
         "2024-01-01": 7.6, "2024-04-01": 8.1, "2024-07-01": 8.2, "2024-10-01": 7.5,
-        "2025-01-01": 7.8, "2025-04-01": 7.7, "2025-07-01": 7.6, "2025-10-01": 7.5,
-        "2026-01-01": 7.7, "2026-04-01": 7.5, "2026-07-01": 7.4, "2026-08-01": 7.3,
-        "2026-09-01": 7.2, "2026-10-01": 7.1
+        "2025-01-01": 7.8, "2025-04-01": 7.7, "2025-07-01": 7.3, "2025-10-01": 7.8,
+        "2026-01-01": 7.5, "2026-04-01": 8.0, "2026-07-01": 8.0
     }
-    ref_hdb['tasa_subocupacion_demandante'] = {'dates': sorted(suboc_dem_history.keys()), 'prices': [suboc_dem_history[d] for d in sorted(suboc_dem_history.keys())]}
+    live_suboc_dem = ref_hdb.get('tasa_subocupacion_demandante', {})
+    live_dem_pairs = [(d, p) for d, p in zip(live_suboc_dem.get('dates', []), live_suboc_dem.get('prices', [])) if d >= "2017-01-01" and (not d.startswith("2026-") or d[5:7] in ("01", "04", "07", "10"))]
+    ref_hdb['tasa_subocupacion_demandante'] = merge_time_series(
+        {'dates': sorted(suboc_dem_history.keys()), 'prices': [suboc_dem_history[d] for d in sorted(suboc_dem_history.keys())]},
+        [x[0] for x in live_dem_pairs], [x[1] for x in live_dem_pairs]
+    )
 
     suboc_nodem_history = {
         "2003-07-01": 4.5, "2003-10-01": 5.1,
@@ -1988,11 +2176,15 @@ def reconstruct_and_order_dataset():
         "2022-01-01": 3.1, "2022-04-01": 3.4, "2022-07-01": 3.4, "2022-10-01": 3.8,
         "2023-01-01": 3.1, "2023-04-01": 3.2, "2023-07-01": 4.0, "2023-10-01": 3.5,
         "2024-01-01": 4.2, "2024-04-01": 3.7, "2024-07-01": 3.6, "2024-10-01": 3.4,
-        "2025-01-01": 3.8, "2025-04-01": 3.6, "2025-07-01": 3.5, "2025-10-01": 3.5,
-        "2026-01-01": 3.7, "2026-04-01": 3.6, "2026-07-01": 3.55, "2026-08-01": 3.50,
-        "2026-09-01": 3.45, "2026-10-01": 3.40
+        "2025-01-01": 3.8, "2025-04-01": 3.6, "2025-07-01": 3.6, "2025-10-01": 3.6,
+        "2026-01-01": 3.6, "2026-04-01": 3.4, "2026-07-01": 3.5
     }
-    ref_hdb['tasa_subocupacion_no_demandante'] = {'dates': sorted(suboc_nodem_history.keys()), 'prices': [suboc_nodem_history[d] for d in sorted(suboc_nodem_history.keys())]}
+    live_suboc_nodem = ref_hdb.get('tasa_subocupacion_no_demandante', {})
+    live_nodem_pairs = [(d, p) for d, p in zip(live_suboc_nodem.get('dates', []), live_suboc_nodem.get('prices', [])) if d >= "2017-01-01" and (not d.startswith("2026-") or d[5:7] in ("01", "04", "07", "10"))]
+    ref_hdb['tasa_subocupacion_no_demandante'] = merge_time_series(
+        {'dates': sorted(suboc_nodem_history.keys()), 'prices': [suboc_nodem_history[d] for d in sorted(suboc_nodem_history.keys())]},
+        [x[0] for x in live_nodem_pairs], [x[1] for x in live_nodem_pairs]
+    )
 
     # 3. REAL OFFICIAL ANSES PENSION SERIES (2003 A NOVIEMBRE 2026 - 23+ AÑOS)
     anses_min_table = {
@@ -2951,6 +3143,10 @@ def reconstruct_and_order_dataset():
             freq = card.get("time_range") or card.get("freq") or "Mensual"
             if key == "reservas_pbi":
                 freq = "Diario"
+            elif key in ("pbi_corriente", "pbi_constante_hoy", "pbi_interanual", "pbi_usd_mep", "pbi_per_capita_usd_mep"):
+                freq = "Trimestral"
+            elif key in ("agregado_b1_pbi", "agregado_b2_pbi", "agregado_b3_pbi", "base_monetaria_pbi", "billetes_circulacion_pbi"):
+                freq = "Mensual"
             if key == "cemento_total":
                 source = "AFCP"
 
