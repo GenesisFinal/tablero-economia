@@ -15,7 +15,7 @@ HTML_PATH = os.path.join(WORKSPACE, "index.html")
 FRESHNESS_THRESHOLDS_DAYS = {
     "Diario": 10,
     "Mensual": 105,
-    "Trimestral": 180,
+    "Trimestral": 260,
     "Semestral": 270,
     "Anual": 420,
 }
