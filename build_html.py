@@ -777,6 +777,12 @@ def build_index_html():
           const mStr = (m >= 1 && m <= 12) ? months[m - 1] : parts[1];
           const mFullStr = (m >= 1 && m <= 12) ? monthsFull[m - 1] : parts[1];
 
+          if (freq === 'Trimestral' && parts.length === 3 && parts[2] === '01' && [1, 4, 7, 10].includes(m)) {{
+            const q = Math.floor((m - 1) / 3) + 1;
+            if (formatType === 'full') return `${{q}}º Trimestre de ${{y}}`;
+            return `${{q}}T ${{y}}`;
+          }}
+
           const isDayVisible = parts.length === 3 && (freq === 'Diario' || (!freq && !['01', '28', '29', '30', '31'].includes(parts[2])));
           if (isDayVisible) {{
             const d = parseInt(parts[2], 10);
