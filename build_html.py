@@ -782,6 +782,11 @@ def build_index_html():
             if (formatType === 'full') return `${{q}}º Trimestre de ${{y}}`;
             return `${{q}}T ${{y}}`;
           }}
+          if (freq === 'Semestral' && parts.length === 3 && parts[2] === '01' && (m === 7 || m === 12)) {{
+            const s = (m === 7) ? 1 : 2;
+            if (formatType === 'full') return `${{s}}º Semestre de ${{y}}`;
+            return `${{s}}S ${{y}}`;
+          }}
 
           const isDayVisible = parts.length === 3 && (freq === 'Diario' || (!freq && !['01', '28', '29', '30', '31'].includes(parts[2])));
           if (isDayVisible) {{
