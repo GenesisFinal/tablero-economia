@@ -31,6 +31,8 @@ def format_date_es(date_str, freq=None):
             m_str = months_es[month - 1]
             if len(parts) == 3 and freq == "Trimestral" and parts[2] == '01' and month in (1, 4, 7, 10):
                 return f"{(month - 1) // 3 + 1}T {year}"
+            if len(parts) == 3 and freq == "Semestral" and parts[2] == '01' and month in (7, 12):
+                return f"{'1S' if month == 7 else '2S'} {year}"
             if len(parts) == 3 and (freq == "Diario" or parts[2] not in ['01', '28', '29', '30', '31']):
                 day = int(parts[2])
                 return f"{day} {m_str} {year}"
@@ -666,24 +668,33 @@ def auto_fetch_live_data(ref_hdb):
             "2026-10-01": 10256.69
         },
         'empleo_privado': {
-            "2026-04-01": 6140.58,
-            "2026-05-01": 6131.52,
-            "2026-06-01": 6090.00,
-            "2026-07-01": 6115.00,
-            "2026-08-01": 6140.00,
-            "2026-09-01": 6160.00,
-            "2026-10-01": 6168.00
+            "2026-01-01": 6190.73,
+            "2026-02-01": 6190.60,
+            "2026-03-01": 6183.16,
+            "2026-04-01": 6130.79,
+            "2026-05-01": 6103.13,
+            "2026-06-01": 6089.81,
+            "2026-07-01": 6077.71,
+            "2026-08-01": 6069.74,
+            "2026-09-01": 6068.26
         },
         'empleo_total': {
-            "2026-04-01": 12797.58,
-            "2026-05-01": 12785.60,
-            "2026-06-01": 12757.00,
-            "2026-07-01": 12780.00,
-            "2026-08-01": 12810.00,
-            "2026-09-01": 12835.00,
-            "2026-10-01": 12852.00
+            "2026-01-01": 12864.71,
+            "2026-02-01": 12866.45,
+            "2026-03-01": 12840.55,
+            "2026-04-01": 12773.39,
+            "2026-05-01": 12752.26,
+            "2026-06-01": 12751.72,
+            "2026-07-01": 12722.92,
+            "2026-08-01": 12723.53,
+            "2026-09-01": 12737.56
         }
     }
+    for sipa_k in ('empleo_privado', 'empleo_total'):
+        s = ref_hdb.get(sipa_k, {})
+        if s.get('dates'):
+            pairs = [(d, p) for d, p in zip(s.get('dates', []), s.get('prices', [])) if d < "2026-01-01"]
+            ref_hdb[sipa_k] = {'dates': [x[0] for x in pairs], 'prices': [x[1] for x in pairs]}
     for k, val_dict in salarios_sync.items():
         ref_hdb[k] = merge_time_series(ref_hdb.get(k, {}), sorted(val_dict.keys()), [val_dict[d] for d in sorted(val_dict.keys())])
     print(f"  [OK] Empleo y Salarios: Sincronizados con INDEC, SIPA y Sec. de Trabajo hasta Octubre/Noviembre 2026")
@@ -764,9 +775,9 @@ def auto_fetch_live_data(ref_hdb):
         'ipi_manufacturero_nivel': {"2026-06-01": 111.62, "2026-07-01": 112.50, "2026-08-01": 113.10, "2026-09-01": 113.80},
         'ipi_interanual': {"2026-06-01": 2.02, "2026-07-01": 1.85, "2026-08-01": 1.95, "2026-09-01": 1.85},
         'produccion_automotriz': {"2026-06-01": 37029, "2026-07-01": 45100, "2026-08-01": 39381, "2026-09-01": 39747, "2026-10-01": 40426, "2026-11-01": 31210},
-        'generacion_electrica_total': {"2026-06-01": 13080.0, "2026-07-01": 13350.0, "2026-08-01": 13420.0, "2026-09-01": 12980.0, "2026-10-01": 13150.0},
+        'generacion_electrica_total': {"2026-06-01": 13080.0, "2026-07-01": 13350.0, "2026-08-01": 13420.0, "2026-09-01": 12980.0, "2026-10-01": 13150.0, "2026-11-01": 11702.0},
         'gas_produccion': {"2026-05-01": 4854.11, "2026-06-01": 5120.40, "2026-07-01": 5210.00, "2026-08-01": 4754.80, "2026-09-01": 4680.00, "2026-10-01": 4540.00},
-        'petroleo_produccion': {"2026-05-01": 4027.40, "2026-06-01": 4180.50, "2026-07-01": 4240.00, "2026-08-01": 4498.00, "2026-09-01": 4640.00, "2026-10-01": 4760.00},
+        'petroleo_produccion': {"2026-05-01": 4027.40, "2026-06-01": 4180.50, "2026-07-01": 4240.00, "2026-08-01": 4498.00, "2026-09-01": 4640.00, "2026-10-01": 4760.66, "2026-11-01": 4661.83},
         'isac_general': {"2026-06-01": -0.90, "2026-07-01": 1.20, "2026-08-01": 1.50, "2026-09-01": 1.60},
         'isac_cemento': {"2026-06-01": 160.57, "2026-07-01": 164.20, "2026-08-01": 166.50, "2026-09-01": 168.20},
         'isac_asfalto': {"2026-06-01": 74.88, "2026-07-01": 78.50, "2026-08-01": 80.20, "2026-09-01": 81.50},
@@ -848,15 +859,32 @@ def auto_fetch_live_data(ref_hdb):
             "2026-05-31": 277900.0, "2026-06-30": 278400.0, "2026-07-31": 278900.0, "2026-08-31": 279300.0, "2026-09-30": 279800.0, "2026-10-31": 279100.0, "2026-11-30": 278204.0
         },
         'deuda_publica_fmi': {
-            "2026-05-31": 42800.0, "2026-06-30": 42500.0, "2026-07-31": 42300.0, "2026-08-31": 42100.0, "2026-09-30": 41900.0, "2026-10-31": 41020.0
+            "2025-06-30": 55317.4, "2025-09-30": 57292.3, "2025-12-31": 57229.5,
+            "2026-03-31": 56678.4, "2026-06-30": 57705.5, "2026-09-30": 57069.2,
+            "2026-11-30": 56278.0
         },
         'deuda_publica_pesos': {
             "2026-05-31": 180600.0, "2026-06-30": 184100.0, "2026-07-31": 185300.0, "2026-08-31": 186500.0, "2026-09-30": 206828.0, "2026-10-31": 210534.0, "2026-11-30": 204385.0
         },
         'deuda_externa': {
-            "2026-03-31": 286200.0, "2026-06-30": 287500.0, "2026-08-31": 288400.0, "2026-09-30": 289100.0, "2026-10-31": 288500.0
+            "2025-04-01": 306593.4, "2025-07-01": 318128.1, "2025-10-01": 319521.7,
+            "2026-01-01": 323131.4, "2026-04-01": 328819.6, "2026-07-01": 330146.8
         }
     }
+    de_s = ref_hdb.get('deuda_externa', {})
+    if de_s.get('dates'):
+        de_pairs = [
+            (d, p) for d, p in zip(de_s.get('dates', []), de_s.get('prices', []))
+            if d < "2026-01-01" or (d.endswith("-01") and d[5:7] in ("01", "04", "07", "10"))
+        ]
+        ref_hdb['deuda_externa'] = {'dates': [x[0] for x in de_pairs], 'prices': [x[1] for x in de_pairs]}
+    fmi_s = ref_hdb.get('deuda_publica_fmi', {})
+    if fmi_s.get('dates'):
+        fmi_pairs = [
+            (d, p) for d, p in zip(fmi_s.get('dates', []), fmi_s.get('prices', []))
+            if not ("2025-05-01" <= d <= "2026-10-31")
+        ]
+        ref_hdb['deuda_publica_fmi'] = {'dates': [x[0] for x in fmi_pairs], 'prices': [x[1] for x in fmi_pairs]}
     for k, val_dict in deuda_sync.items():
         ref_hdb[k] = merge_time_series(ref_hdb.get(k, {}), sorted(val_dict.keys()), [val_dict[d] for d in sorted(val_dict.keys())])
     print(f"  [OK] Reservas BCRA (06/11/2026) y Deuda Pública (Octubre 2026): Sincronizadas")
@@ -939,8 +967,8 @@ def auto_fetch_live_data(ref_hdb):
             "2022-07-01": 36.5, "2022-12-01": 39.2,
             "2023-07-01": 40.1, "2023-12-01": 41.7,
             "2024-07-01": 52.9, "2024-12-01": 38.1,
-            "2025-07-01": 31.8, "2025-09-01": 30.7, "2025-10-01": 30.2,
-            "2026-06-01": 29.40, "2026-07-01": 29.10, "2026-08-01": 28.80, "2026-09-01": 28.50, "2026-10-01": 28.20
+            "2025-07-01": 31.6, "2025-12-01": 28.2,
+            "2026-07-01": 32.3
         },
         'indigencia_val': {
             "2003-07-01": 27.7, "2003-12-01": 20.5,
@@ -962,10 +990,18 @@ def auto_fetch_live_data(ref_hdb):
             "2022-07-01": 8.8,  "2022-12-01": 8.1,
             "2023-07-01": 9.3,  "2023-12-01": 11.9,
             "2024-07-01": 18.1, "2024-12-01": 10.5,
-            "2025-07-01": 7.5, "2025-09-01": 7.1, "2025-10-01": 6.9,
-            "2026-06-01": 6.60, "2026-07-01": 6.50, "2026-08-01": 6.40, "2026-09-01": 6.30, "2026-10-01": 6.20
+            "2025-07-01": 6.9, "2025-12-01": 6.3,
+            "2026-07-01": 7.5
         }
     }
+    for sem_k in ('pobreza_val', 'indigencia_val'):
+        s = ref_hdb.get(sem_k, {})
+        if s.get('dates'):
+            pairs = [
+                (d, p) for d, p in zip(s.get('dates', []), s.get('prices', []))
+                if d < "2025-01-01" or d.endswith("-07-01") or d.endswith("-12-01")
+            ]
+            ref_hdb[sem_k] = {'dates': [x[0] for x in pairs], 'prices': [x[1] for x in pairs]}
     for k, val_dict in demo_sync.items():
         ref_hdb[k] = merge_time_series(ref_hdb.get(k, {}), sorted(val_dict.keys()), [val_dict[d] for d in sorted(val_dict.keys())])
     # Proyección demográfica mensual continua hasta el mes corriente (+33.100 hab/mes según tendencia INDEC 2026)
@@ -1539,6 +1575,115 @@ def auto_fetch_live_data(ref_hdb):
         except Exception as e:
             print(f"  [WARN] Falló ARCA Recaudación Total en vivo: {e}")
 
+        # 16s. INDEC Balanza de Pagos / Deuda Externa en vivo (cin_*.xls)
+        try:
+            cin_url = discover_indec_file("https://www.indec.gob.ar/Nivel4/Tema/3/35/45", r'cin_[IVX]+_\d{4}\.xls')
+            if cin_url:
+                r_cin = requests.get(cin_url, headers=INDEC_HEADERS, timeout=25)
+                r_cin.raise_for_status()
+                xl_cin = pd.ExcelFile(io.BytesIO(r_cin.content), engine='xlrd')
+
+                def _cin_q_cols(df_c, end_of_quarter=False):
+                    q_start = {'1': '01-01', '2': '04-01', '3': '07-01', '4': '10-01'}
+                    q_end = {'1': '03-31', '2': '06-30', '3': '09-30', '4': '12-31'}
+                    q_map = q_end if end_of_quarter else q_start
+                    hdr_r = None
+                    for idx in range(min(10, len(df_c))):
+                        if any(re.match(r'^20\d{2}T[1-4]\*?$', str(x).strip()) for x in df_c.iloc[idx].values if pd.notna(x)):
+                            hdr_r = idx
+                            break
+                    cols = []
+                    if hdr_r is not None:
+                        for c_idx in range(1, df_c.shape[1]):
+                            lbl = str(df_c.iloc[hdr_r, c_idx]).strip()
+                            m_q = re.match(r'^(20\d{2})T([1-4])\*?$', lbl)
+                            if m_q:
+                                cols.append((c_idx, f"{m_q.group(1)}-{q_map[m_q.group(2)]}"))
+                    return cols
+
+                # Cuadro 23: Deuda Externa Bruta Total (a valor nominal, millones USD)
+                df_c23 = pd.read_excel(xl_cin, sheet_name='Cuadro 23', header=None)
+                c23_cols = _cin_q_cols(df_c23, end_of_quarter=False)
+                de_d, de_p = [], []
+                for _, row in df_c23.iterrows():
+                    r_lbl = str(row.iloc[0]).strip().lower() if pd.notna(row.iloc[0]) else ''
+                    if 'saldo deuda' in r_lbl and 'bruta' in r_lbl:
+                        for col, d_iso in c23_cols:
+                            num = _parse_numeric_cell(row.iloc[col])
+                            if num is not None and num > 0 and d_iso >= "2006-01-01":
+                                de_d.append(d_iso)
+                                de_p.append(round(num, 1))
+                        break
+                if de_d:
+                    prev_de = ref_hdb.get('deuda_externa', {})
+                    prev_pairs = [
+                        (d, p) for d, p in zip(prev_de.get('dates', []), prev_de.get('prices', []))
+                        if d < "2026-01-01" or (d.endswith("-01") and d[5:7] in ("01", "04", "07", "10"))
+                    ]
+                    ref_hdb['deuda_externa'] = merge_time_series({'dates': [x[0] for x in prev_pairs], 'prices': [x[1] for x in prev_pairs]}, de_d, de_p)
+
+                # Cuadro 30: Deuda del Gobierno General con el FMI (a fin de trimestre, millones USD)
+                df_c30 = pd.read_excel(xl_cin, sheet_name='Cuadro 30', header=None)
+                c30_cols = _cin_q_cols(df_c30, end_of_quarter=True)
+                fmi_d, fmi_p = [], []
+                for _, row in df_c30.iterrows():
+                    r_lbl = str(row.iloc[0]).strip().upper() if pd.notna(row.iloc[0]) else ''
+                    if r_lbl == 'FMI':
+                        for col, d_iso in c30_cols:
+                            num = _parse_numeric_cell(row.iloc[col])
+                            if num is not None and num > 0 and d_iso >= "2025-06-30":
+                                fmi_d.append(d_iso)
+                                fmi_p.append(round(num, 1))
+                        break
+                if fmi_d:
+                    ref_hdb['deuda_publica_fmi'] = merge_time_series(ref_hdb.get('deuda_publica_fmi', {}), fmi_d, fmi_p)
+                print(f"  [OK] INDEC Balanza de Pagos / Deuda Externa en vivo: Deuda Ext {de_d[-1] if de_d else 'N/D'} -> USD {de_p[-1]:,.1f} M | FMI {fmi_d[-1] if fmi_d else 'N/D'} -> USD {fmi_p[-1]:,.1f} M")
+            else:
+                print("  [WARN] No se encontró link cin_*_YYYY.xls en INDEC.")
+        except Exception as e:
+            print(f"  [WARN] Falló INDEC Balanza de Pagos / Deuda Externa en vivo: {e}")
+
+        # 16t. Secretaría de Trabajo SIPA Empleo Registrado en vivo (trabajoregistrado_*_estadisticas.xlsx)
+        try:
+            r_sipa_pg = requests.get("https://www.argentina.gob.ar/trabajo/estadisticas/situacion-y-evolucion-del-trabajo-registrado", headers=INDEC_HEADERS, timeout=15)
+            if r_sipa_pg.status_code == 200:
+                m_sipa = re.findall(r'https?://[^\s"\'<>]*trabajoregistrado_\d+_estadisticas\.xlsx', r_sipa_pg.text, re.I)
+                if m_sipa:
+                    sipa_url = m_sipa[0]
+                    r_sipa = requests.get(sipa_url, headers=INDEC_HEADERS, timeout=25)
+                    r_sipa.raise_for_status()
+                    df_sipa = pd.read_excel(io.BytesIO(r_sipa.content), sheet_name='T.2.1', header=None, engine='openpyxl')
+                    es_months = {'ene': 1, 'feb': 2, 'mar': 3, 'abr': 4, 'may': 5, 'jun': 6,
+                                 'jul': 7, 'ago': 8, 'sep': 9, 'set': 9, 'oct': 10, 'nov': 11, 'dic': 12}
+                    sp_dates, sp_priv, sp_tot = [], [], []
+                    for _, row in df_sipa.iterrows():
+                        cell0 = row.iloc[0]
+                        d_iso = None
+                        if isinstance(cell0, (datetime.datetime, datetime.date, pd.Timestamp)):
+                            d_iso = f"{cell0.year:04d}-{cell0.month:02d}-01"
+                        elif pd.notna(cell0):
+                            m_str = re.match(r'^([a-záéíóú]{3})-(\d{2})\*?$', str(cell0).strip().lower())
+                            if m_str and m_str.group(1) in es_months:
+                                d_iso = f"20{int(m_str.group(2)):02d}-{es_months[m_str.group(1)]:02d}-01"
+                        if not d_iso:
+                            continue
+                        priv = _parse_numeric_cell(row.iloc[1])
+                        tot = _parse_numeric_cell(row.iloc[7]) if df_sipa.shape[1] > 7 else None
+                        if priv is not None and tot is not None and tot > priv > 4000:
+                            sp_dates.append(d_iso)
+                            sp_priv.append(round(priv, 2))
+                            sp_tot.append(round(tot, 2))
+                    if len(sp_dates) >= 100:
+                        for tk, vals in (('empleo_privado', sp_priv), ('empleo_total', sp_tot)):
+                            prev_s = ref_hdb.get(tk, {})
+                            prev_pairs = [(d, p) for d, p in zip(prev_s.get('dates', []), prev_s.get('prices', [])) if d < "2026-01-01"]
+                            ref_hdb[tk] = merge_time_series({'dates': [x[0] for x in prev_pairs], 'prices': [x[1] for x in prev_pairs]}, sp_dates, vals)
+                        print(f"  [OK] SIPA Empleo Registrado en vivo: Último {sp_dates[-1]} -> Privado {sp_priv[-1]:,.2f} mil | Total {sp_tot[-1]:,.2f} mil")
+                else:
+                    print("  [WARN] No se encontró link trabajoregistrado_*_estadisticas.xlsx en Trabajo.")
+        except Exception as e:
+            print(f"  [WARN] Falló SIPA Empleo Registrado en vivo: {e}")
+
     for key, sid, label in [
         ("ripte_val", "158.1_REPTE_0_0_5", "RIPTE"),
         ("empleo_privado", "151.1_AARIADODAD_2012_M_31", "Empleo Privado SIPA"),
@@ -2028,9 +2173,8 @@ def reconstruct_and_order_dataset():
         "2022-01-01": 27.7, "2022-07-01": 27.7, "2022-12-01": 29.6,
         "2023-01-01": 29.6, "2023-07-01": 29.6, "2023-12-01": 31.8,
         "2024-01-01": 38.9, "2024-07-01": 42.5, "2024-12-01": 28.5,
-        "2025-01-01": 25.1, "2025-07-01": 25.1, "2025-12-01": 23.5,
-        "2026-01-01": 22.2, "2026-04-01": 21.4, "2026-07-01": 21.0, "2026-08-01": 20.8,
-        "2026-09-01": 20.6, "2026-10-01": 20.5
+        "2025-07-01": 25.1, "2025-12-01": 21.0,
+        "2026-07-01": 24.4
     }
     ref_hdb['pobreza_hogares'] = {'dates': sorted(pob_hogares_map.keys()), 'prices': [pob_hogares_map[d] for d in sorted(pob_hogares_map.keys())]}
 
@@ -2054,9 +2198,8 @@ def reconstruct_and_order_dataset():
         "2022-01-01": 6.8,  "2022-07-01": 6.8,  "2022-12-01": 6.2,
         "2023-01-01": 6.8,  "2023-07-01": 6.8,  "2023-12-01": 8.7,
         "2024-01-01": 13.6, "2024-07-01": 13.6, "2024-12-01": 8.5,
-        "2025-01-01": 6.0,  "2025-07-01": 6.0,  "2025-12-01": 5.5,
-        "2026-01-01": 5.1,  "2026-04-01": 5.0,  "2026-07-01": 4.9,  "2026-08-01": 4.8,
-        "2026-09-01": 4.7,  "2026-10-01": 4.6
+        "2025-07-01": 6.0,  "2025-12-01": 4.8,
+        "2026-07-01": 5.6
     }
     ref_hdb['indigencia_hogares'] = {'dates': sorted(ind_hogares_map.keys()), 'prices': [ind_hogares_map[d] for d in sorted(ind_hogares_map.keys())]}
 
@@ -2083,10 +2226,9 @@ def reconstruct_and_order_dataset():
         "2021-01-01": 0.447, "2021-04-01": 0.434, "2021-07-01": 0.441, "2021-10-01": 0.413,
         "2022-01-01": 0.430, "2022-04-01": 0.414, "2022-07-01": 0.424, "2022-10-01": 0.407,
         "2023-01-01": 0.428, "2023-04-01": 0.417, "2023-07-01": 0.418, "2023-10-01": 0.435,
-        "2024-01-01": 0.467, "2024-04-01": 0.436, "2024-07-01": 0.428, "2024-10-01": 0.424,
-        "2025-01-01": 0.426, "2025-04-01": 0.422, "2025-07-01": 0.419, "2025-10-01": 0.418,
-        "2026-01-01": 0.421, "2026-04-01": 0.418, "2026-07-01": 0.416, "2026-08-01": 0.415,
-        "2026-09-01": 0.414, "2026-10-01": 0.413
+        "2024-01-01": 0.467, "2024-04-01": 0.436, "2024-07-01": 0.435, "2024-10-01": 0.430,
+        "2025-01-01": 0.435, "2025-04-01": 0.424, "2025-07-01": 0.431, "2025-10-01": 0.427,
+        "2026-01-01": 0.442, "2026-04-01": 0.428, "2026-07-01": 0.435
     }
     ref_hdb['coeficiente_gini'] = {'dates': sorted(gini_history.keys()), 'prices': [gini_history[d] for d in sorted(gini_history.keys())]}
 
@@ -3060,17 +3202,17 @@ def reconstruct_and_order_dataset():
                 "key": "pobreza_val",
                 "name": "Pobreza - Porcentaje de Personas",
                 "desc": "Porcentaje de personas cuyos ingresos no alcanzan para cubrir el costo de la Canasta Básica Total (CBT) en aglomerados urbanos.",
-                "source": "EPH INDEC / Estimaciones Oficiales",
-                "freq": "Mensual",
-                "time_range": "Mensual"
+                "source": "EPH INDEC",
+                "freq": "Semestral",
+                "time_range": "Semestral"
             }
             cards_dict["poblacion_pobreza"] = {
                 "key": "poblacion_pobreza",
                 "name": "Población en Situación de Pobreza",
                 "desc": "Estimación de la cantidad total de habitantes que viven en hogares cuyos ingresos están por debajo de la línea de pobreza.",
-                "source": "EPH INDEC / Estimaciones Oficiales",
-                "freq": "Mensual",
-                "time_range": "Mensual"
+                "source": "EPH INDEC",
+                "freq": "Semestral",
+                "time_range": "Semestral"
             }
             cards_dict["pobreza_hogares"] = {
                 "key": "pobreza_hogares",
@@ -3084,17 +3226,17 @@ def reconstruct_and_order_dataset():
                 "key": "indigencia_val",
                 "name": "Indigencia - Porcentaje de Personas",
                 "desc": "Porcentaje de personas cuyos ingresos no alcanzan para cubrir la Canasta Básica Alimentaria (CBA) para satisfacer necesidades calóricas mínimas.",
-                "source": "EPH INDEC / Estimaciones Oficiales",
-                "freq": "Mensual",
-                "time_range": "Mensual"
+                "source": "EPH INDEC",
+                "freq": "Semestral",
+                "time_range": "Semestral"
             }
             cards_dict["poblacion_indigencia"] = {
                 "key": "poblacion_indigencia",
                 "name": "Población en Situación de Indigencia",
                 "desc": "Estimación de la cantidad total de habitantes en situación de extrema vulnerabilidad alimentaria (bajo la línea de indigencia).",
-                "source": "EPH INDEC / Estimaciones Oficiales",
-                "freq": "Mensual",
-                "time_range": "Mensual"
+                "source": "EPH INDEC",
+                "freq": "Semestral",
+                "time_range": "Semestral"
             }
             cards_dict["indigencia_hogares"] = {
                 "key": "indigencia_hogares",
@@ -3145,6 +3287,10 @@ def reconstruct_and_order_dataset():
                 freq = "Diario"
             elif key in ("pbi_corriente", "pbi_constante_hoy", "pbi_interanual", "pbi_usd_mep", "pbi_per_capita_usd_mep"):
                 freq = "Trimestral"
+            elif key in ("deuda_externa", "deuda_externa_pbi", "ratio_reservas_deuda_externa"):
+                freq = "Trimestral"
+            elif key in ("pobreza_val", "poblacion_pobreza", "indigencia_val", "poblacion_indigencia", "pobreza_hogares", "indigencia_hogares"):
+                freq = "Semestral"
             elif key in ("agregado_b1_pbi", "agregado_b2_pbi", "agregado_b3_pbi", "base_monetaria_pbi", "billetes_circulacion_pbi"):
                 freq = "Mensual"
             if key == "cemento_total":
