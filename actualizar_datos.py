@@ -112,7 +112,9 @@ def get_indicator_unit_meta(key, name, cat_name):
         return {'type': 'quantity', 'prefix': '', 'suffix': '', 'badge': 'Juicios / mes', 'decimals': 0}
 
     # ARS Billions (Billones de pesos $ 10^12)
-    if k in ['base_monetaria', 'agregado_b1', 'agregado_b2', 'agregado_b3', 'billetes_circulacion', 'pbi_corriente', 'pbi_constante_hoy']:
+    if k in ['base_monetaria', 'base_monetaria_constante', 'agregado_b1', 'agregado_b1_constante',
+             'agregado_b2', 'agregado_b2_constante', 'agregado_b3', 'agregado_b3_constante',
+             'billetes_circulacion', 'billetes_circulacion_constante', 'pbi_corriente', 'pbi_constante_hoy']:
         return {'type': 'currency_ars_billions', 'prefix': '$ ', 'suffix': '', 'badge': 'Billones de Pesos ($)', 'decimals': 2}
 
     # USD Millions (Millones de USD)
@@ -2698,6 +2700,10 @@ def reconstruct_and_order_dataset():
                 pbi_r_dates.append(d)
                 pbi_r_prices.append(round((p / pbi_b) * 100.0, 2))
         ref_hdb[f"{k}_usd"] = {'dates': list(d_list), 'prices': usd_prices}
+        ref_hdb[f"{k}_constante"] = {
+            'dates': list(d_list),
+            'prices': adjust_series_to_constant(d_list, p_list, ipc_dict)
+        }
         if pbi_r_dates:
             ref_hdb[f"{k}_pbi"] = {'dates': pbi_r_dates, 'prices': pbi_r_prices}
 
@@ -2706,6 +2712,10 @@ def reconstruct_and_order_dataset():
     b_p = b_s.get('prices', [])
     b_p_norm = [round(p / 1_000_000_000.0, 2) if p > 1000 else p for p in b_p]
     ref_hdb['billetes_circulacion'] = {'dates': list(b_d), 'prices': b_p_norm}
+    ref_hdb['billetes_circulacion_constante'] = {
+        'dates': list(b_d),
+        'prices': adjust_series_to_constant(b_d, b_p_norm, ipc_dict)
+    }
     b_usd = []
     b_pbi_d = []
     b_pbi_p = []
@@ -2815,11 +2825,11 @@ def reconstruct_and_order_dataset():
     ]
 
     monetario_ordered_keys = [
-        "agregado_b1", "agregado_b1_pbi", "agregado_b1_usd",
-        "agregado_b2", "agregado_b2_pbi", "agregado_b2_usd",
-        "agregado_b3", "agregado_b3_pbi", "agregado_b3_usd",
-        "base_monetaria", "base_monetaria_pbi", "base_monetaria_usd",
-        "billetes_circulacion", "billetes_circulacion_pbi", "billetes_circulacion_usd"
+        "agregado_b1", "agregado_b1_constante", "agregado_b1_pbi", "agregado_b1_usd",
+        "agregado_b2", "agregado_b2_constante", "agregado_b2_pbi", "agregado_b2_usd",
+        "agregado_b3", "agregado_b3_constante", "agregado_b3_pbi", "agregado_b3_usd",
+        "base_monetaria", "base_monetaria_constante", "base_monetaria_pbi", "base_monetaria_usd",
+        "billetes_circulacion", "billetes_circulacion_constante", "billetes_circulacion_pbi", "billetes_circulacion_usd"
     ]
 
     reservas_deuda_ordered_keys = [
@@ -2978,6 +2988,48 @@ def reconstruct_and_order_dataset():
                     "freq": "Mensual",
                     "time_range": "Mensual"
                 }
+
+        if "Monetario" in cat_name:
+            cards_dict["agregado_b1_constante"] = {
+                "key": "agregado_b1_constante",
+                "name": "Agregado Monetario B1 (M1) a Precios Constantes (Hoy)",
+                "desc": "Agregado Monetario B1 (circulante en poder del público + depósitos a la vista) ajustado por inflación acumulada (IPC INDEC) a billones de pesos de hoy.",
+                "source": "BCRA / INDEC (Ajuste IPC)",
+                "freq": "Mensual",
+                "time_range": "Mensual"
+            }
+            cards_dict["agregado_b2_constante"] = {
+                "key": "agregado_b2_constante",
+                "name": "Agregado Monetario B2 (M2) a Precios Constantes (Hoy)",
+                "desc": "Agregado Monetario B2 (B1 + cajas de ahorro en pesos y dólares) ajustado por inflación acumulada (IPC INDEC) a billones de pesos de hoy.",
+                "source": "BCRA / INDEC (Ajuste IPC)",
+                "freq": "Mensual",
+                "time_range": "Mensual"
+            }
+            cards_dict["agregado_b3_constante"] = {
+                "key": "agregado_b3_constante",
+                "name": "Agregado Monetario B3 (M3) a Precios Constantes (Hoy)",
+                "desc": "Agregado Monetario B3 (M3 bimonetario amplio: B2 + plazos fijos) ajustado por inflación acumulada (IPC INDEC) a billones de pesos de hoy.",
+                "source": "BCRA / INDEC (Ajuste IPC)",
+                "freq": "Mensual",
+                "time_range": "Mensual"
+            }
+            cards_dict["base_monetaria_constante"] = {
+                "key": "base_monetaria_constante",
+                "name": "Base Monetaria a Precios Constantes (Hoy)",
+                "desc": "Base Monetaria (circulación monetaria + depósitos de entidades financieras en el BCRA) ajustada por inflación acumulada (IPC INDEC) a billones de pesos de hoy.",
+                "source": "BCRA / INDEC (Ajuste IPC)",
+                "freq": "Mensual",
+                "time_range": "Mensual"
+            }
+            cards_dict["billetes_circulacion_constante"] = {
+                "key": "billetes_circulacion_constante",
+                "name": "Billetes en Circulación a Precios Constantes (Hoy)",
+                "desc": "Billetes y monedas en poder del público ajustados por inflación acumulada (IPC INDEC) a billones de pesos de hoy.",
+                "source": "BCRA / INDEC (Ajuste IPC)",
+                "freq": "Mensual",
+                "time_range": "Mensual"
+            }
 
         if "Fiscal" in cat_name:
             cards_dict["recaudacion_iva_constante"] = {
