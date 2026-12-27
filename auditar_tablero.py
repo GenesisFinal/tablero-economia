@@ -58,9 +58,9 @@ def audit_dataset_and_html():
         errors.append(
             f"Cantidad de categorías inesperada: metadata={total_categories_meta}, actual={len(categories)} (esperado 12)"
         )
-    if not isinstance(total_indicators_meta, int) or total_indicators_meta < 155:
+    if not isinstance(total_indicators_meta, int) or total_indicators_meta < 160:
         errors.append(
-            f"metadata['total_indicators'] inválido: {total_indicators_meta} (esperado >= 155)"
+            f"metadata['total_indicators'] inválido: {total_indicators_meta} (esperado >= 160)"
         )
 
     card_count = 0
