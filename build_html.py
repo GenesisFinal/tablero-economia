@@ -655,7 +655,9 @@ def build_index_html():
       }}
 
       // ARS Billions (Billones de pesos $ 10^12)
-      if (['base_monetaria', 'agregado_b1', 'agregado_b2', 'agregado_b3', 'billetes_circulacion', 'pbi_corriente', 'pbi_constante_hoy'].includes(k)) {{
+      if (['base_monetaria', 'base_monetaria_constante', 'agregado_b1', 'agregado_b1_constante',
+           'agregado_b2', 'agregado_b2_constante', 'agregado_b3', 'agregado_b3_constante',
+           'billetes_circulacion', 'billetes_circulacion_constante', 'pbi_corriente', 'pbi_constante_hoy'].includes(k)) {{
         return {{ type: 'currency_ars_billions', prefix: '$ ', suffix: '', badge: 'Billones de Pesos ($)', decimals: 2 }};
       }}
 
