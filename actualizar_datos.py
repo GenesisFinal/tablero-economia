@@ -166,21 +166,11 @@ def format_value_with_meta(val, meta, compact=False):
     dec = meta.get('decimals', 2)
 
     if unit_type == 'currency_ars_billions':
-        val_b = num
-        if abs_num >= 100_000_000:
-            val_b = num / 1_000_000.0
-        elif abs_num >= 1_000_000_000:
-            val_b = num / 1_000_000_000_000.0
-        formatted = format_es_number(val_b, 2)
+        formatted = format_es_number(num, 2)
         return f"{prefix}{formatted}{suffix}".strip()
 
     if unit_type == 'currency_usd_millions':
         val_m = num
-        if abs_num >= 1_000_000_000:
-            val_m = num / 1_000_000.0
-        elif abs_num >= 1_000_000:
-            val_m = num / 1_000_000.0
-        
         if abs(val_m) > 9999 or abs(val_m) >= 100:
             formatted = format_es_number(val_m, 0)
         else:
@@ -277,7 +267,7 @@ def sample_sparkline_series(dates, prices, freq):
     if freq == "Diario" and len(prices) > 60:
         step = max(1, len(prices[-250:]) // 24)
         sample = prices[-250:][::step]
-        if prices[-1] not in sample:
+        if not sample or sample[-1] != prices[-1]:
             sample.append(prices[-1])
         return sample[-24:]
     return prices[-24:] if len(prices) >= 24 else prices
@@ -601,11 +591,15 @@ def auto_fetch_live_data(ref_hdb):
     for pbi_k in ('pbi_corriente', 'pbi_constante_hoy', 'pbi_interanual'):
         s = ref_hdb.get(pbi_k, {})
         if s.get('dates'):
-            pairs = [(d, p) for d, p in zip(s.get('dates', []), s.get('prices', [])) if not d.startswith("2026-") or d in valid_q_2026]
+            pairs = [
+                (d, (round(p / 1_000_000.0, 2) if pbi_k != 'pbi_interanual' and abs(p) > 50_000 else p))
+                for d, p in zip(s.get('dates', []), s.get('prices', []))
+                if not d.startswith("2026-") or d in valid_q_2026
+            ]
             ref_hdb[pbi_k] = {'dates': [x[0] for x in pairs], 'prices': [x[1] for x in pairs]}
     pbi_c = ref_hdb.get('pbi_corriente', {})
     pbi_ia = ref_hdb.get('pbi_interanual', {})
-    ref_hdb['pbi_corriente'] = merge_time_series(pbi_c, ['2026-01-01', '2026-04-01', '2026-07-01'], [977714351.87, 1126423535.48, 1164386484.85])
+    ref_hdb['pbi_corriente'] = merge_time_series(pbi_c, ['2026-01-01', '2026-04-01', '2026-07-01'], [977.71, 1126.42, 1164.39])
     ref_hdb['pbi_interanual'] = merge_time_series(pbi_ia, ['2026-01-01', '2026-04-01', '2026-07-01'], [2.41, 1.93, -1.30])
     print(f"  [OK] PBI Trimestral INDEC (respaldo): 3T 2026 ($1.164,39 Billones corrientes, -1,30% i.a.)")
 
@@ -983,7 +977,7 @@ def auto_fetch_live_data(ref_hdb):
             "2010-07-01": 3.1,  "2010-12-01": 2.5,
             "2011-07-01": 2.4,  "2011-12-01": 1.7,
             "2012-07-01": 1.7,  "2012-12-01": 1.5,
-            "2016-02-19": 6.42, "2016-12-01": 6.1,
+            "2016-12-01": 6.1,
             "2017-07-01": 6.2,  "2017-12-01": 4.8,
             "2018-07-01": 4.9,  "2018-12-01": 6.7,
             "2019-07-01": 7.7,  "2019-12-01": 8.0,
@@ -1001,7 +995,7 @@ def auto_fetch_live_data(ref_hdb):
         if s.get('dates'):
             pairs = [
                 (d, p) for d, p in zip(s.get('dates', []), s.get('prices', []))
-                if d < "2025-01-01" or d.endswith("-07-01") or d.endswith("-12-01")
+                if (d < "2025-01-01" and sem_k != 'indigencia_val') or d.endswith("-07-01") or d.endswith("-12-01")
             ]
             ref_hdb[sem_k] = {'dates': [x[0] for x in pairs], 'prices': [x[1] for x in pairs]}
     for k, val_dict in demo_sync.items():
@@ -1451,7 +1445,7 @@ def auto_fetch_live_data(ref_hdb):
                 c8_map = _parse_pbi_sheet(pd.read_excel(xl_pbi, sheet_name='cuadro 8'))
                 if c8_map and c1_map:
                     c8_keys = sorted(k for k in c8_map if k >= "2011-04-01")
-                    ref_hdb['pbi_corriente'] = merge_time_series(ref_hdb.get('pbi_corriente', {}), c8_keys, [round(c8_map[k], 2) for k in c8_keys])
+                    ref_hdb['pbi_corriente'] = merge_time_series(ref_hdb.get('pbi_corriente', {}), c8_keys, [round(c8_map[k] / 1_000_000.0, 2) for k in c8_keys])
                     if c2_map:
                         c2_keys = sorted(k for k in c2_map if k >= "2012-04-01")
                         ref_hdb['pbi_interanual'] = merge_time_series(ref_hdb.get('pbi_interanual', {}), c2_keys, [round(c2_map[k], 2) for k in c2_keys])
@@ -1461,11 +1455,11 @@ def auto_fetch_live_data(ref_hdb):
                         scale = c8_map[last_q] / c1_map[last_q] if c1_map[last_q] else 1.0
                         ref_hdb['pbi_constante_hoy'] = {
                             'dates': common_q,
-                            'prices': [round(c1_map[k] * scale, 2) for k in common_q]
+                            'prices': [round((c1_map[k] * scale) / 1_000_000.0, 2) for k in common_q]
                         }
                     last_pbi_d = ref_hdb['pbi_corriente']['dates'][-1]
                     last_pbi_ia = ref_hdb['pbi_interanual']['prices'][-1]
-                    print(f"  [OK] INDEC PBI Trimestral en vivo: Último {last_pbi_d} -> ${ref_hdb['pbi_corriente']['prices'][-1]/1e6:,.2f} B ({last_pbi_ia:.2f}% i.a.)")
+                    print(f"  [OK] INDEC PBI Trimestral en vivo: Último {last_pbi_d} -> ${ref_hdb['pbi_corriente']['prices'][-1]:,.2f} B ({last_pbi_ia:.2f}% i.a.)")
             else:
                 print("  [WARN] No se encontró link sh_oferta_demanda_*.xls en INDEC.")
         except Exception as e:
@@ -2667,12 +2661,21 @@ def reconstruct_and_order_dataset():
         fgs_dict[d] = p
     for d, v in [("2026-03-31", 72400.0), ("2026-06-30", 73800.0), ("2026-08-31", 74800.0), ("2026-09-30", 75600.0), ("2026-10-31", 76400.0)]:
         fgs_dict[d] = v
+    for dup_d in ("2026-03-01", "2026-05-01", "2026-06-01"):
+        fgs_dict.pop(dup_d, None)
     ref_hdb['fgs_total_usd'] = {
         'dates': sorted(fgs_dict.keys()),
         'prices': [fgs_dict[d] for d in sorted(fgs_dict.keys())]
     }
 
-    # 4. DYNAMIC RATIOS FOR MONETARY AGGREGATES VS PBI AND USD
+    # 4. DYNAMIC RATIOS FOR MONETARY AGGREGATES VS PBI AND USD (normalizar PBI a Billones ARS)
+    for pk_norm in ('pbi_corriente', 'pbi_constante_hoy'):
+        ps = ref_hdb.get(pk_norm, {})
+        if ps.get('dates'):
+            ref_hdb[pk_norm] = {
+                'dates': list(ps['dates']),
+                'prices': [round(p / 1_000_000.0, 2) if abs(p) > 50_000 else round(float(p), 2) for p in ps['prices']]
+            }
     pbi_dict = {d[:7]: p for d, p in zip(ref_hdb.get('pbi_corriente', {}).get('dates', []), ref_hdb.get('pbi_corriente', {}).get('prices', []))}
     pbi_ars_sorted = sorted(pbi_dict.keys())
     def get_pbi_ars_at(ym):
@@ -2693,10 +2696,10 @@ def reconstruct_and_order_dataset():
         for d, p in zip(d_list, p_list):
             ym = d[:7]
             rate = get_fx_rate(ym)
-            usd_prices.append(round((p * 1_000_000_000_000.0) / rate, 2))
+            usd_prices.append(round((p * 1_000_000.0) / rate, 2))
             pbi_val = get_pbi_ars_at(ym)
             if pbi_val > 0:
-                pbi_b = pbi_val / 1_000_000.0
+                pbi_b = pbi_val
                 pbi_r_dates.append(d)
                 pbi_r_prices.append(round((p / pbi_b) * 100.0, 2))
         ref_hdb[f"{k}_usd"] = {'dates': list(d_list), 'prices': usd_prices}
@@ -2722,10 +2725,10 @@ def reconstruct_and_order_dataset():
     for d, p in zip(b_d, b_p_norm):
         ym = d[:7]
         rate = get_fx_rate(ym)
-        b_usd.append(round((p * 1_000_000_000_000.0) / rate, 2))
+        b_usd.append(round((p * 1_000_000.0) / rate, 2))
         pbi_val = get_pbi_ars_at(ym)
         if pbi_val > 0:
-            pbi_b = pbi_val / 1_000_000.0
+            pbi_b = pbi_val
             b_pbi_d.append(d)
             b_pbi_p.append(round((p / pbi_b) * 100.0, 2))
 
@@ -2733,7 +2736,7 @@ def reconstruct_and_order_dataset():
     if b_pbi_d:
         ref_hdb['billetes_circulacion_pbi'] = {'dates': b_pbi_d, 'prices': b_pbi_p}
 
-    # 4.2 PBI EN USD MEP Y PBI PER CÁPITA
+    # 4.2 PBI EN USD MEP Y PBI PER CÁPITA (pbi_corriente ya está en Billones ARS)
     pbi_c_s = ref_hdb.get('pbi_corriente', {})
     pbi_d, pbi_p = pbi_c_s.get('dates', []), pbi_c_s.get('prices', [])
     pbi_usd_dates = []
@@ -2743,8 +2746,8 @@ def reconstruct_and_order_dataset():
         ym = d[:7]
         fx = get_fx_rate(ym)
         pop = get_pop_at(ym)
-        usd_m = round(p / fx, 2)
-        pc = round(((p * 1_000_000.0) / fx) / pop, 2)
+        usd_m = round((p * 1_000_000.0) / fx, 2)
+        pc = round(((p * 1_000_000_000_000.0) / fx) / pop, 2)
         pbi_usd_dates.append(d)
         pbi_usd_prices.append(usd_m)
         pbi_pc_prices.append(pc)
@@ -3347,6 +3350,8 @@ def reconstruct_and_order_dataset():
                 freq = "Mensual"
             if key == "cemento_total":
                 source = "AFCP"
+            if key == "pbi_corriente":
+                desc = "Monto total del PBI a precios corrientes anualizado, expresado en Billones de pesos corrientes según INDEC Cuentas Nacionales."
 
             series = ref_hdb.get(key, {})
             dates = series.get("dates") or (series.get("daily") or {}).get("dates") or (series.get("monthly") or {}).get("dates") or []
