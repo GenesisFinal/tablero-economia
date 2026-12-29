@@ -122,6 +122,36 @@ def audit_dataset_and_html():
                     errors.append(f"historical_db['{key}'] precio no finito en índice {idx}: {p!r}")
                     break
 
+            if card.get("value") != prices[-1]:
+                errors.append(
+                    f"Indicador '{key}' card.value={card.get('value')!r} difiere de historical_db último precio={prices[-1]!r}"
+                )
+
+            card_spark = card.get("sparkline") or []
+            if card_spark and card_spark[-1] != prices[-1]:
+                errors.append(
+                    f"Indicador '{key}' card.sparkline[-1]={card_spark[-1]!r} difiere de historical_db último precio={prices[-1]!r}"
+                )
+
+            unit_type = card.get("unit_type")
+            max_abs_p = max(abs(p) for p in prices)
+            if unit_type == "currency_ars_billions" and max_abs_p >= 100_000:
+                errors.append(
+                    f"Indicador '{key}' (currency_ars_billions) contiene valores sin escalar (max_abs={max_abs_p:,.2f})"
+                )
+            if unit_type == "currency_usd_millions" and max_abs_p >= 10_000_000:
+                errors.append(
+                    f"Indicador '{key}' (currency_usd_millions) contiene valores sin escalar (max_abs={max_abs_p:,.2f})"
+                )
+
+            freq = card.get("freq", "Mensual")
+            if freq != "Diario":
+                recent_yms = [d[:7] for d in dates if d >= "2016-01"]
+                if len(recent_yms) != len(set(recent_yms)):
+                    errors.append(
+                        f"Indicador '{key}' ({freq}) tiene meses YYYY-MM duplicados desde 2016-01"
+                    )
+
             latest_raw = card.get("latest_date_raw")
             if latest_raw != dates[-1]:
                 errors.append(
