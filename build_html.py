@@ -706,23 +706,12 @@ def build_index_html():
       let dec = meta.decimals !== undefined ? meta.decimals : 2;
 
       if (unitType === 'currency_ars_billions') {{
-        let valB = num;
-        if (absNum >= 100000000) {{
-          valB = num / 1000000;
-        }} else if (absNum >= 1000000000) {{
-          valB = num / 1000000000000;
-        }}
-        const formatted = valB.toLocaleString('es-AR', {{ minimumFractionDigits: 2, maximumFractionDigits: 2 }});
+        const formatted = num.toLocaleString('es-AR', {{ minimumFractionDigits: 2, maximumFractionDigits: 2 }});
         return `${{prefix}}${{formatted}}${{suffix}}`.trim();
       }}
 
       if (unitType === 'currency_usd_millions') {{
-        let valM = num;
-        if (absNum >= 1000000000) {{
-          valM = num / 1000000;
-        }} else if (absNum >= 1000000) {{
-          valM = num / 1000000;
-        }}
+        const valM = num;
         const decCount = (Math.abs(valM) > 9999 || Math.abs(valM) >= 100) ? 0 : 2;
         let formatted = valM.toLocaleString('es-AR', {{ minimumFractionDigits: decCount, maximumFractionDigits: decCount }});
         if (formatted.endsWith(',00')) formatted = formatted.slice(0, -3);
@@ -1763,7 +1752,7 @@ def build_index_html():
           pointBackgroundColor: '#E20039',
           pointBorderColor: '#FFFFFF',
           pointBorderWidth: 1.5,
-          pointRadius: targetLen > 60 ? 0 : (targetLen > 30 ? 1.5 : 3),
+          pointRadius: (ctx) => ctx.dataIndex === targetLen - 1 ? 4.5 : (targetLen > 60 ? 0 : (targetLen > 30 ? 1.5 : 3)),
           pointHoverRadius: 6,
           fill: true,
           backgroundColor: isDark ? 'rgba(226, 0, 57, 0.15)' : 'rgba(226, 0, 57, 0.08)',
@@ -1794,6 +1783,7 @@ def build_index_html():
         options: {{
           responsive: true,
           maintainAspectRatio: false,
+          layout: {{ padding: {{ right: 14 }} }},
           interaction: {{
             mode: 'index',
             intersect: false
@@ -1884,10 +1874,25 @@ def build_index_html():
           scales: {{
             x: {{
               grid: {{ color: gridColor }},
+              afterBuildTicks: function(axis) {{
+                const minIdx = Math.max(0, Math.round(axis.min));
+                const maxIdx = Math.min(filteredDates.length - 1, Math.round(axis.max));
+                const span = maxIdx - minIdx;
+                if (span <= 0) return;
+                const desired = Math.min(8, span + 1);
+                const ticks = [];
+                for (let i = 0; i < desired; i++) {{
+                  const idx = (i === desired - 1) ? maxIdx : Math.round(minIdx + (span * i) / (desired - 1));
+                  if (!ticks.length || ticks[ticks.length - 1].value !== idx) {{
+                    ticks.push({{ value: idx }});
+                  }}
+                }}
+                axis.ticks = ticks;
+              }},
               ticks: {{
                 color: textColor,
                 font: {{ family: 'JetBrains Mono', size: 10, weight: '600' }},
-                maxTicksLimit: 8,
+                autoSkip: false,
                 maxRotation: 30,
                 callback: function(val, index) {{
                   const rawD = this.getLabelForValue(val);
