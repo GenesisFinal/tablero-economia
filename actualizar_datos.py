@@ -241,6 +241,12 @@ def merge_time_series(existing_s, new_dates, new_prices):
     sorted_prices = [data_map[d] for d in sorted_dates]
     return {'dates': sorted_dates, 'prices': sorted_prices}
 
+def clamp_series_to_date(series, max_date_iso):
+    dates = series.get('dates', [])
+    prices = series.get('prices', [])
+    kept = [(d, p) for d, p in zip(dates, prices) if d <= max_date_iso]
+    return {'dates': [x[0] for x in kept], 'prices': [x[1] for x in kept]}
+
 def interpolate_monthly_series(anchors):
     sorted_keys = sorted(anchors.keys())
     data = {}
@@ -472,12 +478,20 @@ def auto_fetch_live_data(ref_hdb):
 
     # 4. UVA (BCRA)
     try:
+        max_uva_date = min(
+            datetime.date.today(),
+            (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=3)).date()
+        ).isoformat()
         r = requests.get("https://api.argentinadatos.com/v1/finanzas/indices/uva", timeout=8).json()
-        d_list = [x["fecha"] for x in r if "fecha" in x and "valor" in x]
-        p_list = [float(x["valor"]) for x in r if "fecha" in x and "valor" in x]
+        filtered = [x for x in r if "fecha" in x and "valor" in x and x["fecha"] <= max_uva_date]
+        d_list = [x["fecha"] for x in filtered]
+        p_list = [float(x["valor"]) for x in filtered]
         if d_list:
-            ref_hdb["uva_val"] = merge_time_series(ref_hdb.get("uva_val", {}), d_list, p_list)
-            print(f"  [OK] UVA: {len(d_list)} puntos. Último: {d_list[-1]} -> ${p_list[-1]}")
+            ref_hdb["uva_val"] = clamp_series_to_date(
+                merge_time_series(ref_hdb.get("uva_val", {}), d_list, p_list),
+                max_uva_date
+            )
+            print(f"  [OK] UVA: {len(d_list)} puntos (hasta {max_uva_date}). Último: {ref_hdb['uva_val']['dates'][-1]} -> ${ref_hdb['uva_val']['prices'][-1]}")
     except Exception as e:
         print(f"  [WARN] Falló consulta UVA: {e}")
 
@@ -1351,12 +1365,21 @@ def auto_fetch_live_data(ref_hdb):
 
     # 16m. BCRA API v4.0 UVA respaldo oficial (id=31)
     try:
-        uva_pts = fetch_bcra_v4_series(31, desde="2026-11-01")
+        max_uva_date = min(
+            datetime.date.today(),
+            (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=3)).date()
+        ).isoformat()
+        uva_pts = [x for x in fetch_bcra_v4_series(31, desde="2026-11-01") if x[0] <= max_uva_date]
         if uva_pts:
             u_dates = [x[0] for x in uva_pts]
             u_prices = [round(x[1], 2) for x in uva_pts]
-            ref_hdb["uva_val"] = merge_time_series(ref_hdb.get("uva_val", {}), u_dates, u_prices)
-            print(f"  [OK] BCRA API v4.0 UVA respaldo: Último {u_dates[-1]} -> ${u_prices[-1]}")
+            ref_hdb["uva_val"] = clamp_series_to_date(
+                merge_time_series(ref_hdb.get("uva_val", {}), u_dates, u_prices),
+                max_uva_date
+            )
+            print(f"  [OK] BCRA API v4.0 UVA respaldo (hasta {max_uva_date}): Último {ref_hdb['uva_val']['dates'][-1]} -> ${ref_hdb['uva_val']['prices'][-1]}")
+        elif "uva_val" in ref_hdb:
+            ref_hdb["uva_val"] = clamp_series_to_date(ref_hdb["uva_val"], max_uva_date)
     except Exception as e:
         print(f"  [WARN] Falló BCRA API v4.0 UVA: {e}")
 
