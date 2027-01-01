@@ -2,7 +2,7 @@
 """Audita la integridad estructural, consistencia e indicadores de frescura del tablero."""
 
 from collections import Counter
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 import json
 import math
 import os
@@ -18,6 +18,11 @@ FRESHNESS_THRESHOLDS_DAYS = {
     "Trimestral": 260,
     "Semestral": 270,
     "Anual": 420,
+}
+
+# Series publicadas con calendario anticipado oficial (ej. BCRA UVA)
+FORWARD_PUBLISHED_MAX_DAYS = {
+    "uva_val": 35,
 }
 
 
@@ -166,13 +171,19 @@ def audit_dataset_and_html():
             ym_distribution[ym] += 1
             cat_dates.append(latest_raw)
 
-            if ym > current_ym:
-                errors.append(
-                    f"Indicador '{key}' tiene fecha futura más allá del mes actual ({current_ym}): {latest_raw}"
-                )
-
             try:
                 latest_dt = date.fromisoformat(latest_raw)
+                if key in FORWARD_PUBLISHED_MAX_DAYS:
+                    max_future_dt = today + timedelta(days=FORWARD_PUBLISHED_MAX_DAYS[key])
+                    if latest_dt > max_future_dt:
+                        errors.append(
+                            f"Indicador '{key}' excede ventana futura oficial ({max_future_dt.isoformat()}): {latest_raw}"
+                        )
+                elif ym > current_ym:
+                    errors.append(
+                        f"Indicador '{key}' tiene fecha futura más allá del mes actual ({current_ym}): {latest_raw}"
+                    )
+
                 age_days = (today - latest_dt).days
                 freq = card.get("freq", "Mensual")
                 threshold = FRESHNESS_THRESHOLDS_DAYS.get(freq, 120)
