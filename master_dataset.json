@@ -2,7 +2,7 @@
   "metadata": {
     "title": "Tablero de Indicadores Económicos",
     "version": "3.5.0",
-    "last_updated": "2027-01-02 01:50:14",
+    "last_updated": "2027-01-02 15:59:51",
     "total_categories": 12,
     "total_indicators": 160
   },
@@ -903,42 +903,42 @@
           "freq": "Diario",
           "value": 2264.49,
           "display_value": "$ 2.264,49",
-          "display_change": "+0.05% diario",
+          "display_change": "0.00% diario",
           "var_ia": "+32.49% i.a.",
           "unit_type": "currency_ars",
           "unit_prefix": "$ ",
           "unit_suffix": "",
           "unit_badge": "En Pesos ($)",
           "decimals": 0,
-          "latest_date_raw": "2027-01-01",
-          "latest_date": "1 Ene 2027",
+          "latest_date_raw": "2027-01-02",
+          "latest_date": "2 Ene 2027",
           "range_min": 14.05,
           "range_max": 2264.49,
-          "total_points": 3929,
+          "total_points": 3930,
           "sparkline": [
             1946.77,
-            1964.58,
+            1966.21,
             1980.92,
-            1992.43,
-            2011.27,
-            2022.45,
-            2039.33,
+            1998.77,
+            2012.67,
+            2026.66,
+            2040.57,
             2050.51,
-            2064.25,
+            2065.5,
             2076.82,
-            2090.66,
-            2104.72,
-            2116.04,
-            2131.28,
+            2092.06,
+            2106.13,
+            2120.3,
+            2132.48,
             2142.08,
-            2155.36,
+            2156.58,
             2168.29,
-            2181.5,
-            2194.78,
+            2182.82,
+            2196.12,
             2206.78,
-            2226.07,
+            2227.68,
             2240.65,
-            2254.73,
+            2255.81,
             2264.49
           ],
           "ratio_badge": ""
@@ -3729,10 +3729,10 @@
           "desc": "Monto del Salario Mínimo Vital y Móvil expresado en dólares estadounidenses al tipo de cambio MEP del día.",
           "source": "Secretaría de Trabajo / MEP",
           "freq": "Mensual",
-          "value": 270.72,
-          "display_value": "USD 270,72",
-          "display_change": "+11.08% m/m",
-          "var_ia": "+16.27% i.a.",
+          "value": 248.4,
+          "display_value": "USD 248,40",
+          "display_change": "+1.92% m/m",
+          "var_ia": "+6.69% i.a.",
           "unit_type": "currency_usd",
           "unit_prefix": "USD ",
           "unit_suffix": "",
@@ -3767,7 +3767,7 @@
             248.38,
             239.03,
             243.72,
-            270.72
+            248.4
           ],
           "ratio_badge": ""
         },
@@ -5409,10 +5409,10 @@
           "desc": "Haber mínimo jubilatorio nacional expresado en dólares estadounidenses al tipo de cambio MEP del día.",
           "source": "ANSES / MEP",
           "freq": "Mensual",
-          "value": 301.05,
-          "display_value": "USD 301,05",
-          "display_change": "+10.62% m/m",
-          "var_ia": "+26.23% i.a.",
+          "value": 276.22,
+          "display_value": "USD 276,22",
+          "display_change": "+1.50% m/m",
+          "var_ia": "+15.82% i.a.",
           "unit_type": "currency_usd",
           "unit_prefix": "USD ",
           "unit_suffix": "",
@@ -5447,7 +5447,7 @@
             276.67,
             266.22,
             272.14,
-            301.05
+            276.22
           ],
           "ratio_badge": ""
         },
@@ -5556,10 +5556,10 @@
           "desc": "Monto del haber mínimo más bono extraordinario expresado en dólares MEP.",
           "source": "ANSES / BCRA",
           "freq": "Mensual",
-          "value": 346.8,
-          "display_value": "USD 346,80",
-          "display_change": "+10.40% m/m",
-          "var_ia": "+21.14% i.a.",
+          "value": 318.2,
+          "display_value": "USD 318,20",
+          "display_change": "+1.30% m/m",
+          "var_ia": "+11.15% i.a.",
           "unit_type": "currency_usd",
           "unit_prefix": "USD ",
           "unit_suffix": "",
@@ -5594,7 +5594,7 @@
             321.11,
             308.17,
             314.12,
-            346.8
+            318.2
           ],
           "ratio_badge": ""
         },
@@ -5703,10 +5703,10 @@
           "desc": "Monto mensual de la PUAM expresado en dólares MEP.",
           "source": "ANSES / BCRA",
           "freq": "Mensual",
-          "value": 240.84,
-          "display_value": "USD 240,84",
-          "display_change": "+10.62% m/m",
-          "var_ia": "+26.23% i.a.",
+          "value": 220.98,
+          "display_value": "USD 220,98",
+          "display_change": "+1.50% m/m",
+          "var_ia": "+15.82% i.a.",
           "unit_type": "currency_usd",
           "unit_prefix": "USD ",
           "unit_suffix": "",
@@ -5741,7 +5741,7 @@
             221.33,
             212.97,
             217.71,
-            240.84
+            220.98
           ],
           "ratio_badge": ""
         },
@@ -5850,10 +5850,10 @@
           "desc": "Monto de la AUH expresado en dólares MEP.",
           "source": "ANSES / BCRA",
           "freq": "Mensual",
-          "value": 108.18,
-          "display_value": "USD 108,18",
-          "display_change": "+10.61% m/m",
-          "var_ia": "+23.25% i.a.",
+          "value": 99.26,
+          "display_value": "USD 99,26",
+          "display_change": "+1.49% m/m",
+          "var_ia": "+13.09% i.a.",
           "unit_type": "currency_usd",
           "unit_prefix": "USD ",
           "unit_suffix": "",
@@ -5888,7 +5888,7 @@
             99.28,
             95.67,
             97.8,
-            108.18
+            99.26
           ],
           "ratio_badge": ""
         },
@@ -5997,10 +5997,10 @@
           "desc": "Haber máximo jubilatorio nacional expresado en dólares estadounidenses al tipo de cambio MEP del día.",
           "source": "ANSES / MEP",
           "freq": "Mensual",
-          "value": 2025.69,
-          "display_value": "USD 2.025,69",
-          "display_change": "+10.62% m/m",
-          "var_ia": "+26.23% i.a.",
+          "value": 1858.66,
+          "display_value": "USD 1.858,66",
+          "display_change": "+1.50% m/m",
+          "var_ia": "+15.82% i.a.",
           "unit_type": "currency_usd",
           "unit_prefix": "USD ",
           "unit_suffix": "",
@@ -6035,7 +6035,7 @@
             1861.63,
             1791.33,
             1831.19,
-            2025.69
+            1858.66
           ],
           "ratio_badge": ""
         },
@@ -6144,10 +6144,10 @@
           "desc": "Haber promedio jubilatorio nacional (SIPA) expresado en dólares estadounidenses al tipo de cambio MEP del día.",
           "source": "ANSES / MEP",
           "freq": "Mensual",
-          "value": 361.26,
-          "display_value": "USD 361,26",
-          "display_change": "+10.62% m/m",
-          "var_ia": "+26.23% i.a.",
+          "value": 331.47,
+          "display_value": "USD 331,47",
+          "display_change": "+1.50% m/m",
+          "var_ia": "+15.82% i.a.",
           "unit_type": "currency_usd",
           "unit_prefix": "USD ",
           "unit_suffix": "",
@@ -6182,7 +6182,7 @@
             332.0,
             319.46,
             326.57,
-            361.26
+            331.47
           ],
           "ratio_badge": ""
         },
@@ -19987,7 +19987,8 @@
         "2026-12-29",
         "2026-12-30",
         "2026-12-31",
-        "2027-01-01"
+        "2027-01-01",
+        "2027-01-02"
       ],
       "prices": [
         14.05,
@@ -23918,6 +23919,7 @@
         2261.23,
         2262.32,
         2263.41,
+        2264.49,
         2264.49
       ]
     },
@@ -63218,7 +63220,7 @@
         248.38,
         239.03,
         243.72,
-        270.72
+        248.4
       ]
     },
     "salarios_indice": {
@@ -73190,7 +73192,7 @@
         276.67,
         266.22,
         272.14,
-        301.05
+        276.22
       ]
     },
     "jubilacion_minima_bono": {
@@ -74942,7 +74944,7 @@
         321.11,
         308.17,
         314.12,
-        346.8
+        318.2
       ]
     },
     "puam_val": {
@@ -75728,7 +75730,7 @@
         221.33,
         212.97,
         217.71,
-        240.84
+        220.98
       ]
     },
     "auh_val": {
@@ -76988,7 +76990,7 @@
         99.28,
         95.67,
         97.8,
-        108.18
+        99.26
       ]
     },
     "jubilacion_maxima": {
@@ -78740,7 +78742,7 @@
         1861.63,
         1791.33,
         1831.19,
-        2025.69
+        1858.66
       ]
     },
     "jubilacion_promedio": {
@@ -80492,7 +80494,7 @@
         332.0,
         319.46,
         326.57,
-        361.26
+        331.47
       ]
     },
     "cobertura_cbt_jub_min": {
@@ -91121,7 +91123,6 @@
     },
     "uva_val": {
       "dates": [
-        "2026-12-09",
         "2026-12-10",
         "2026-12-11",
         "2026-12-12",
@@ -91144,32 +91145,33 @@
         "2026-12-29",
         "2026-12-30",
         "2026-12-31",
-        "2027-01-01"
+        "2027-01-01",
+        "2027-01-02"
       ],
       "prices": [
         1946.77,
-        1964.58,
+        1966.21,
         1980.92,
-        1992.43,
-        2011.27,
-        2022.45,
-        2039.33,
+        1998.77,
+        2012.67,
+        2026.66,
+        2040.57,
         2050.51,
-        2064.25,
+        2065.5,
         2076.82,
-        2090.66,
-        2104.72,
-        2116.04,
-        2131.28,
+        2092.06,
+        2106.13,
+        2120.3,
+        2132.48,
         2142.08,
-        2155.36,
+        2156.58,
         2168.29,
-        2181.5,
-        2194.78,
+        2182.82,
+        2196.12,
         2206.78,
-        2226.07,
+        2227.68,
         2240.65,
-        2254.73,
+        2255.81,
         2264.49
       ]
     },
@@ -94248,7 +94250,7 @@
         248.38,
         239.03,
         243.72,
-        270.72
+        248.4
       ]
     },
     "salarios_indice": {
@@ -96084,7 +96086,7 @@
         276.67,
         266.22,
         272.14,
-        301.05
+        276.22
       ]
     },
     "jubilacion_minima_bono": {
@@ -96246,7 +96248,7 @@
         321.11,
         308.17,
         314.12,
-        346.8
+        318.2
       ]
     },
     "puam_val": {
@@ -96408,7 +96410,7 @@
         221.33,
         212.97,
         217.71,
-        240.84
+        220.98
       ]
     },
     "auh_val": {
@@ -96570,7 +96572,7 @@
         99.28,
         95.67,
         97.8,
-        108.18
+        99.26
       ]
     },
     "jubilacion_maxima": {
@@ -96732,7 +96734,7 @@
         1861.63,
         1791.33,
         1831.19,
-        2025.69
+        1858.66
       ]
     },
     "jubilacion_promedio": {
@@ -96894,7 +96896,7 @@
         332.0,
         319.46,
         326.57,
-        361.26
+        331.47
       ]
     },
     "cobertura_cbt_jub_min": {
